@@ -1,0 +1,3907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CogniGate · Meridian Bank</title>
+<style>
+  :root {
+    --orange: #FF7900;
+    --orange-dim: #cc6100;
+    --orange-soft: rgba(255,121,0,0.12);
+    --orange-border: rgba(255,121,0,0.35);
+    --bg: #0a0a0a;
+    --bg-elev: #141414;
+    --bg-elev-2: #1c1c1c;
+    --bg-elev-3: #242424;
+    --border: #2a2a2a;
+    --border-soft: #1f1f1f;
+    --text: #e8e8e8;
+    --text-dim: #9a9a9a;
+    --text-faint: #6a6a6a;
+    --green: #4ade80;
+    --yellow: #fbbf24;
+    --red: #ef4444;
+    --blue: #60a5fa;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    height: 100vh;
+    overflow: hidden;
+  }
+  .app {
+    display: grid;
+    grid-template-columns: 260px 1fr 320px;
+    height: 100vh;
+  }
+
+  /* ========== SIDEBAR ========== */
+  .sidebar {
+    background: var(--bg-elev);
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    padding: 20px 0;
+  }
+  .sb-brand {
+    padding: 0 20px 20px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 16px;
+  }
+  .sb-brand-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .sb-brand-square {
+    width: 28px;
+    height: 28px;
+    background: var(--orange);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    color: #000;
+    font-size: 14px;
+  }
+  .sb-brand-name {
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: 0.3px;
+  }
+  .sb-brand-name span { color: var(--orange); }
+  .sb-user {
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+  .sb-user-name { color: var(--text); font-weight: 600; }
+  .sb-user-domain { color: var(--text-dim); margin-top: 2px; font-size: 11px; }
+  .sb-section {
+    padding: 0 12px;
+    margin-bottom: 4px;
+  }
+  .sb-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    color: var(--text-dim);
+    font-size: 13px;
+    transition: all 0.12s;
+    user-select: none;
+  }
+  .sb-item:hover {
+    background: var(--bg-elev-2);
+    color: var(--text);
+  }
+  .sb-item.active {
+    background: var(--orange-soft);
+    color: var(--orange);
+    font-weight: 600;
+  }
+  .sb-item .ico {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .sb-item .ph-tag {
+    margin-left: auto;
+    font-size: 9px;
+    color: var(--text-faint);
+    background: var(--bg-elev-3);
+    padding: 1px 5px;
+    border-radius: 3px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .sb-sub {
+    padding-left: 22px;
+  }
+  .sb-sub .sb-item {
+    font-size: 12px;
+    padding: 6px 12px;
+  }
+  .sb-label {
+    font-size: 10px;
+    color: var(--text-faint);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 14px 24px 6px;
+    font-weight: 700;
+  }
+
+  /* ========== MAIN ========== */
+  .main {
+    overflow-y: auto;
+    background: var(--bg);
+  }
+  .main-header {
+    position: sticky;
+    top: 0;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 32px;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .main-header h1 {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+  }
+  .main-header .crumb {
+    font-size: 11px;
+    color: var(--text-faint);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+  }
+  .main-header .header-right {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 100px;
+    font-size: 11px;
+    font-weight: 600;
+    background: var(--bg-elev-2);
+    color: var(--text-dim);
+    border: 1px solid var(--border);
+  }
+  .pill.green { color: var(--green); border-color: rgba(74,222,128,0.3); background: rgba(74,222,128,0.08); }
+  .pill.red { color: var(--red); border-color: rgba(239,68,68,0.3); background: rgba(239,68,68,0.08); }
+  .pill.yellow { color: var(--yellow); border-color: rgba(251,191,36,0.3); background: rgba(251,191,36,0.08); }
+  .pill.orange { color: var(--orange); border-color: var(--orange-border); background: var(--orange-soft); }
+  .pill.blue { color: var(--blue); border-color: rgba(96,165,250,0.3); background: rgba(96,165,250,0.08); }
+  .pill .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+  .main-body { padding: 28px 32px 60px; }
+
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* ========== CARDS ========== */
+  .card {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 16px;
+  }
+  .card-title {
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--text-dim);
+  }
+  .card-subtitle {
+    font-size: 11px;
+    color: var(--text-faint);
+    margin-top: 2px;
+  }
+  .card-action {
+    font-size: 12px;
+    color: var(--orange);
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .card-action:hover { text-decoration: underline; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  .grid-4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 16px; }
+
+  /* KPI tiles */
+  .kpi {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 18px 20px;
+  }
+  .kpi-label {
+    font-size: 11px;
+    color: var(--text-faint);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+  .kpi-value {
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+  .kpi-delta {
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-top: 4px;
+  }
+  .kpi-delta.up { color: var(--red); }
+  .kpi-delta.down { color: var(--green); }
+
+  /* Engine card */
+  .engine-card {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .engine-card:hover {
+    border-color: var(--orange-border);
+    background: var(--bg-elev-2);
+  }
+  .engine-card-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .engine-icon {
+    width: 32px;
+    height: 32px;
+    background: var(--orange-soft);
+    border: 1px solid var(--orange-border);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--orange);
+  }
+  .engine-name {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+  }
+  .engine-score {
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    margin: 8px 0 4px;
+  }
+  .engine-score-label {
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-bottom: 14px;
+  }
+
+  /* Distribution mini bar */
+  .dist {
+    display: flex;
+    gap: 3px;
+    height: 28px;
+    margin-bottom: 6px;
+  }
+  .dist-seg {
+    flex: 1;
+    border-radius: 2px;
+    position: relative;
+  }
+  .dist-legend {
+    display: flex;
+    justify-content: space-between;
+    font-size: 9px;
+    color: var(--text-faint);
+  }
+
+  /* Banner */
+  .banner {
+    border-radius: 8px;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 16px;
+    border: 1px solid;
+  }
+  .banner.critical {
+    background: rgba(239,68,68,0.08);
+    border-color: rgba(239,68,68,0.3);
+  }
+  .banner.warning {
+    background: rgba(251,191,36,0.08);
+    border-color: rgba(251,191,36,0.3);
+  }
+  .banner.info {
+    background: var(--orange-soft);
+    border-color: var(--orange-border);
+  }
+  .banner-content { flex: 1; }
+  .banner-title { font-weight: 700; font-size: 13px; margin-bottom: 2px; }
+  .banner-text { font-size: 12px; color: var(--text-dim); }
+
+  /* Buttons */
+  .btn {
+    background: var(--orange);
+    color: #000;
+    border: none;
+    padding: 9px 18px;
+    border-radius: 6px;
+    font-weight: 700;
+    font-size: 12px;
+    cursor: pointer;
+    transition: background 0.12s;
+    font-family: inherit;
+    letter-spacing: 0.3px;
+  }
+  .btn:hover { background: #ff8c1a; }
+  .btn-ghost {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-ghost:hover { background: var(--bg-elev-2); border-color: var(--orange-border); }
+  .btn-sm { padding: 6px 12px; font-size: 11px; }
+  .btn-lg { padding: 12px 24px; font-size: 13px; }
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+  th {
+    text-align: left;
+    padding: 10px 12px;
+    font-size: 10px;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    border-bottom: 1px solid var(--border);
+  }
+  td {
+    padding: 12px;
+    border-bottom: 1px solid var(--border-soft);
+    color: var(--text);
+  }
+  tr:hover td { background: var(--bg-elev-2); }
+  tr.clickable { cursor: pointer; }
+
+  /* Form */
+  .field { margin-bottom: 16px; }
+  .field-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    letter-spacing: 0.6px;
+    margin-bottom: 6px;
+  }
+  .field-input, .field-select, .field-textarea {
+    width: 100%;
+    background: var(--bg-elev-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 10px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-family: inherit;
+  }
+  .field-textarea { resize: vertical; min-height: 100px; line-height: 1.6; }
+  .field-input:focus, .field-select:focus, .field-textarea:focus {
+    outline: none;
+    border-color: var(--orange);
+  }
+  .field-locked {
+    background: var(--bg-elev);
+    color: var(--text-dim);
+    cursor: not-allowed;
+  }
+  .lock-tag {
+    display: inline-block;
+    margin-left: 8px;
+    font-size: 9px;
+    color: var(--text-faint);
+    background: var(--bg-elev-3);
+    padding: 1px 6px;
+    border-radius: 3px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  /* Radio/checkbox pills */
+  .pill-group { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill-option {
+    padding: 8px 14px;
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    background: var(--bg-elev-2);
+    font-size: 12px;
+    cursor: pointer;
+    color: var(--text-dim);
+    font-weight: 500;
+  }
+  .pill-option.selected {
+    background: var(--orange-soft);
+    border-color: var(--orange);
+    color: var(--orange);
+    font-weight: 700;
+  }
+  .pill-option.disabled { opacity: 0.4; cursor: not-allowed; }
+  .pill-option.locked-on {
+    background: var(--orange-soft);
+    border-color: var(--orange);
+    color: var(--orange);
+    font-weight: 700;
+    cursor: default;
+  }
+
+  /* ========== COPILOT PANEL ========== */
+  .copilot {
+    background: var(--bg-elev);
+    border-left: 1px solid var(--border);
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+  }
+  .copilot-header {
+    padding: 18px 20px 14px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .copilot-avatar {
+    width: 32px;
+    height: 32px;
+    background: linear-gradient(135deg, var(--orange), var(--orange-dim));
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    color: #000;
+    font-size: 13px;
+  }
+  .copilot-title { font-weight: 700; font-size: 13px; }
+  .copilot-sub { font-size: 10px; color: var(--text-faint); text-transform: uppercase; letter-spacing: 0.6px; margin-top: 2px; }
+  .copilot-body { padding: 18px 20px; flex: 1; }
+  .copilot-msg {
+    background: var(--bg-elev-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--text);
+    margin-bottom: 12px;
+  }
+  .copilot-msg.highlight {
+    border-color: var(--orange-border);
+    background: var(--orange-soft);
+  }
+  .copilot-msg-meta {
+    font-size: 10px;
+    color: var(--text-faint);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+  }
+  .copilot-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .copilot-actions .btn { width: 100%; text-align: center; }
+  .copilot-input {
+    border-top: 1px solid var(--border);
+    padding: 14px 18px;
+  }
+  .copilot-input input {
+    width: 100%;
+    background: var(--bg-elev-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 9px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-family: inherit;
+  }
+  .copilot-input input::placeholder { color: var(--text-faint); }
+
+  /* Score level chip */
+  .score-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 9px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    border: 1px solid;
+  }
+  .score-1 { color: var(--green); border-color: rgba(74,222,128,0.4); background: rgba(74,222,128,0.1); }
+  .score-2 { color: #a3e635; border-color: rgba(163,230,53,0.4); background: rgba(163,230,53,0.1); }
+  .score-3 { color: var(--yellow); border-color: rgba(251,191,36,0.4); background: rgba(251,191,36,0.1); }
+  .score-4 { color: #fb923c; border-color: rgba(251,146,60,0.4); background: rgba(251,146,60,0.1); }
+  .score-5 { color: var(--red); border-color: rgba(239,68,68,0.4); background: rgba(239,68,68,0.1); }
+  .score-hs { color: var(--red); border-color: var(--red); background: rgba(239,68,68,0.18); font-weight: 800; }
+
+  /* Dimension box */
+  .dim-box {
+    background: var(--bg-elev-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+  }
+  .dim-box.hard-stop {
+    border-color: var(--red);
+    background: rgba(239,68,68,0.05);
+  }
+  .dim-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .dim-name { font-size: 13px; font-weight: 700; }
+  .dim-mech {
+    font-size: 9px;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    background: var(--bg-elev-3);
+    padding: 2px 7px;
+    border-radius: 3px;
+    letter-spacing: 0.6px;
+    margin-left: 8px;
+  }
+  .dim-mech.det { color: var(--blue); background: rgba(96,165,250,0.1); }
+  .dim-mech.llm { color: #c084fc; background: rgba(192,132,252,0.1); }
+  .dim-mech.cal { color: var(--orange); background: var(--orange-soft); }
+  .dim-detail { font-size: 12px; color: var(--text-dim); line-height: 1.55; }
+
+  /* Pipeline visual */
+  .pipeline {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .pipe-stage {
+    background: var(--bg-elev-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    text-align: center;
+    position: relative;
+  }
+  .pipe-stage.done { border-color: var(--green); background: rgba(74,222,128,0.05); }
+  .pipe-stage.active { border-color: var(--orange); background: var(--orange-soft); }
+  .pipe-stage-num {
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    background: var(--bg-elev-3);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 8px;
+    font-size: 11px; font-weight: 700;
+  }
+  .pipe-stage.done .pipe-stage-num { background: var(--green); color: #000; }
+  .pipe-stage.active .pipe-stage-num { background: var(--orange); color: #000; }
+  .pipe-stage-name { font-weight: 700; font-size: 13px; margin-bottom: 4px; }
+  .pipe-stage-status { font-size: 11px; color: var(--text-dim); }
+
+  /* Bars (horizontal) */
+  .hbar { background: var(--bg-elev-3); height: 8px; border-radius: 4px; overflow: hidden; }
+  .hbar-fill { height: 100%; background: var(--orange); border-radius: 4px; }
+
+  /* Section title in body */
+  .body-section-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    letter-spacing: 1px;
+    font-weight: 700;
+    margin: 24px 0 10px;
+  }
+
+  /* Misc */
+  .row { display: flex; gap: 12px; align-items: center; }
+  .between { display: flex; justify-content: space-between; align-items: center; }
+  .mt-2 { margin-top: 8px; } .mt-3 { margin-top: 12px; } .mt-4 { margin-top: 16px; }
+  .mb-2 { margin-bottom: 8px; } .mb-3 { margin-bottom: 12px; } .mb-4 { margin-bottom: 16px; }
+  .mono { font-family: 'SF Mono', Menlo, Monaco, Consolas, monospace; font-size: 11px; }
+  .text-dim { color: var(--text-dim); }
+  .text-faint { color: var(--text-faint); }
+  .small { font-size: 11px; }
+  .nowrap { white-space: nowrap; }
+
+  /* Filter bar */
+  .filter-bar {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+    padding: 14px 16px;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 12px;
+  }
+  .filter-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    background: var(--orange-soft);
+    border: 1px solid var(--orange-border);
+    color: var(--orange);
+    border-radius: 100px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .filter-chip .x { cursor: pointer; opacity: 0.7; }
+
+  /* Histogram bars (vertical) */
+  .hist {
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    height: 90px;
+    margin-bottom: 8px;
+  }
+  .hist-bar {
+    flex: 1;
+    background: var(--orange);
+    border-radius: 3px 3px 0 0;
+    position: relative;
+    min-height: 4px;
+  }
+  .hist-bar .label {
+    position: absolute;
+    top: -16px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 10px;
+    color: var(--text-dim);
+    font-weight: 700;
+  }
+  .hist-axis {
+    display: flex;
+    gap: 6px;
+    font-size: 9px;
+    color: var(--text-faint);
+    text-transform: uppercase;
+  }
+  .hist-axis div { flex: 1; text-align: center; }
+
+  /* Reg framework row */
+  .reg-row {
+    display: grid;
+    grid-template-columns: 1fr auto auto auto;
+    gap: 12px;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border-soft);
+    font-size: 12px;
+  }
+  .reg-row:last-child { border-bottom: none; }
+  .reg-name { font-weight: 600; }
+  .reg-meta { font-size: 11px; color: var(--text-dim); }
+
+  /* Recommendation row */
+  .rec {
+    background: var(--bg-elev-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 18px;
+    margin-bottom: 12px;
+  }
+  .rec-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+  .rec-title { font-weight: 700; font-size: 13px; }
+  .rec-impact { font-size: 11px; color: var(--text-dim); margin-bottom: 12px; }
+  .rec-actions { display: flex; gap: 8px; }
+  .rec.approved {
+    border-color: var(--green);
+    background: rgba(74,222,128,0.05);
+  }
+
+  /* Document detail header */
+  .doc-header {
+    display: grid;
+    grid-template-columns: 80px 1fr;
+    gap: 18px;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+  .doc-thumb {
+    width: 80px;
+    height: 100px;
+    background: linear-gradient(135deg, #2a2a2a, #1a1a1a);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--orange);
+    font-weight: 700;
+    font-size: 11px;
+  }
+  .doc-name { font-size: 16px; font-weight: 700; margin-bottom: 4px; word-break: break-word; }
+  .doc-meta { font-size: 11px; color: var(--text-faint); display: flex; gap: 14px; flex-wrap: wrap; margin-top: 6px; }
+
+  /* Verdict block */
+  .verdict {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+    gap: 0;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+  .verdict-cell {
+    padding: 18px 20px;
+    border-right: 1px solid var(--border);
+    text-align: center;
+  }
+  .verdict-cell:last-child { border-right: none; background: rgba(239,68,68,0.08); }
+  .verdict-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    letter-spacing: 0.8px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .verdict-value {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .verdict-sub { font-size: 11px; color: var(--text-dim); }
+
+  /* Hover tooltip helper */
+  .has-tip { position: relative; cursor: help; border-bottom: 1px dotted var(--text-faint); }
+  .has-tip .tip {
+    display: none;
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 0;
+    background: #000;
+    border: 1px solid var(--orange-border);
+    padding: 10px 12px;
+    border-radius: 6px;
+    font-size: 11px;
+    width: 280px;
+    z-index: 100;
+    color: var(--text);
+    font-weight: 400;
+    line-height: 1.5;
+  }
+  .has-tip:hover .tip { display: block; }
+
+  /* Audit log */
+  .log-row {
+    display: grid;
+    grid-template-columns: 130px 1fr 100px 1fr;
+    gap: 12px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border-soft);
+    font-size: 11px;
+    align-items: center;
+  }
+  .log-row.head {
+    border-bottom: 1px solid var(--border);
+    font-size: 9px;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    padding: 8px 0;
+  }
+  .log-row .mono { font-size: 10px; }
+
+  /* Inline svg icons */
+  svg.ico { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* Placeholder screen */
+  .placeholder-block {
+    background: var(--bg-elev);
+    border: 1px dashed var(--border);
+    border-radius: 8px;
+    padding: 60px 40px;
+    text-align: center;
+    color: var(--text-dim);
+  }
+  .placeholder-block h2 { color: var(--text); margin-bottom: 8px; font-size: 18px; }
+  .placeholder-block p { font-size: 13px; max-width: 500px; margin: 0 auto; }
+
+  /* ========== PERSONA SWITCHER ========== */
+  .persona-switcher {
+    display: flex;
+    gap: 0;
+    background: var(--bg-elev-2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    padding: 0;
+  }
+  .persona-opt {
+    padding: 6px 14px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-dim);
+    cursor: pointer;
+    border-right: 1px solid var(--border);
+    transition: all 0.12s;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    white-space: nowrap;
+  }
+  .persona-opt:last-child { border-right: none; }
+  .persona-opt:hover { background: var(--bg-elev-3); color: var(--text); }
+  .persona-opt.active {
+    background: var(--orange-soft);
+    color: var(--orange);
+    font-weight: 700;
+  }
+  .persona-tag {
+    display: inline-block;
+    font-size: 9px;
+    color: var(--text-faint);
+    background: var(--bg-elev-3);
+    padding: 2px 6px;
+    border-radius: 3px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 700;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+  .persona-tag.read-only { color: var(--blue); border: 1px solid rgba(96,165,250,0.3); }
+
+  /* Hidden by persona */
+  .hidden { display: none !important; }
+  .read-only-banner {
+    background: rgba(96,165,250,0.06);
+    border: 1px solid rgba(96,165,250,0.25);
+    color: var(--blue);
+    padding: 8px 14px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    margin-bottom: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+  }
+  /* Disable interactive elements when in read-only screen */
+  .read-only-screen .btn:not(.read-only-allowed),
+  .read-only-screen .field-input,
+  .read-only-screen .field-textarea,
+  .read-only-screen .field-select,
+  .read-only-screen .pill-option,
+  .read-only-screen .rec-actions {
+    pointer-events: none;
+    opacity: 0.55;
+  }
+
+  /* ========== APPLICABILITY MATRIX ========== */
+  .applicability-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 4px;
+    font-size: 12px;
+  }
+  .applicability-table th {
+    background: var(--bg-elev-2);
+    color: var(--text-dim);
+    border: none;
+    padding: 10px 8px;
+    text-align: center;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    font-weight: 700;
+    border-radius: 4px;
+  }
+  .applicability-table th.dim-col { text-align: left; padding-left: 14px; min-width: 220px; }
+  .applicability-table th.engine-col {
+    background: var(--orange-soft);
+    color: var(--orange);
+    text-align: left;
+    padding-left: 14px;
+  }
+  .applicability-table .engine-row td {
+    background: var(--orange-soft);
+    color: var(--orange);
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: 10px;
+    letter-spacing: 0.8px;
+    padding: 8px 14px;
+    border: none;
+    border-radius: 4px;
+  }
+  .applicability-table td {
+    padding: 12px 8px;
+    text-align: center;
+    border: none;
+    border-radius: 4px;
+    font-weight: 700;
+    font-size: 11px;
+  }
+  .applicability-table td.dim-cell {
+    background: var(--bg-elev);
+    text-align: left;
+    padding-left: 14px;
+    color: var(--text);
+    font-weight: 500;
+  }
+  .crit-critical { background: #FF7900; color: #000; }
+  .crit-high     { background: #E8621C; color: #fff; }
+  .crit-moderate { background: #5C2A0A; color: #fff; }
+  .crit-na       { background: #1A1A1A; color: #808080; }
+  .crit-cell-label {
+    display: inline-block;
+    font-size: 10px;
+    letter-spacing: 0.6px;
+  }
+  .matrix-legend {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-top: 14px;
+    font-size: 11px;
+  }
+  .matrix-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .matrix-legend-swatch {
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+  }
+
+  /* ========== APPLICABILITY FINGERPRINT (P9) ========== */
+  .fingerprint {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 18px;
+    margin-bottom: 16px;
+  }
+  .fingerprint-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .fingerprint-grid {
+    display: grid;
+    grid-template-columns: repeat(9, 1fr);
+    gap: 4px;
+  }
+  .fingerprint-cell {
+    padding: 8px 4px;
+    text-align: center;
+    border-radius: 4px;
+    font-size: 9px;
+    font-weight: 700;
+    line-height: 1.2;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+
+  /* ========== METADATA WRITEBACK (P9) ========== */
+  .metadata-tabs {
+    display: flex;
+    gap: 0;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 14px;
+  }
+  .metadata-tab {
+    padding: 9px 16px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--text-faint);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+  }
+  .metadata-tab.active {
+    color: var(--orange);
+    border-bottom-color: var(--orange);
+  }
+  .metadata-tab:hover { color: var(--text); }
+  .metadata-pane { display: none; }
+  .metadata-pane.active { display: block; }
+  .metadata-row {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 12px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--border-soft);
+    font-size: 12px;
+  }
+  .metadata-row:last-child { border-bottom: none; }
+  .metadata-key {
+    color: var(--text-dim);
+    font-weight: 600;
+  }
+  .metadata-val {
+    color: var(--text);
+    font-family: 'SF Mono', Menlo, Monaco, Consolas, monospace;
+    font-size: 11px;
+  }
+  .metadata-val .changed {
+    color: var(--orange);
+    border-left: 2px solid var(--orange);
+    padding-left: 8px;
+    margin-left: 4px;
+  }
+
+  /* ========== QUERY LOG (Consumer view of P12) ========== */
+  .query-row {
+    background: var(--bg-elev-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+  }
+  .query-text {
+    font-size: 13px;
+    color: var(--text);
+    margin-bottom: 8px;
+    font-style: italic;
+  }
+  .query-meta {
+    display: flex;
+    gap: 14px;
+    font-size: 11px;
+    color: var(--text-faint);
+    align-items: center;
+    flex-wrap: wrap;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ============================ SIDEBAR ============================ -->
+  <aside class="sidebar">
+    <div class="sb-brand">
+      <div class="sb-brand-logo">
+        <div class="sb-brand-square">C</div>
+        <div class="sb-brand-name">Cogni<span>Gate</span></div>
+      </div>
+      <div class="sb-user">
+        <div class="sb-user-name" id="user-name">MERIDIAN BANK</div>
+        <div class="sb-user-domain" id="user-domain">María Castaño · Corporate Credit Risk</div>
+      </div>
+    </div>
+
+    <div class="sb-section">
+      <div class="sb-item active" data-target="overview" data-personas="steward,consumer,cdo">
+        <span class="ico"><svg class="ico" viewBox="0 0 24 24"><path d="M3 12l9-9 9 9M5 10v10h14V10"/></svg></span>
+        Overview
+      </div>
+      <div class="sb-item" data-target="agent" data-personas="steward,cdo">
+        <span class="ico"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0116 0v1"/></svg></span>
+        Data Steward Agent
+      </div>
+      <div class="sb-item" data-target="sources" data-personas="steward">
+        <span class="ico"><svg class="ico" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v6c0 1.7 4 3 9 3s9-1.3 9-3V5M3 11v6c0 1.7 4 3 9 3s9-1.3 9-3v-6"/></svg></span>
+        Sources & Connectors
+      </div>
+      <div class="sb-item" data-target="applicability-matrix" data-personas="steward,cdo">
+        <span class="ico"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg></span>
+        Applicability Matrix
+      </div>
+      <div class="sb-item" data-target="evaluations" data-personas="steward">
+        <span class="ico"><svg class="ico" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg></span>
+        Evaluations
+      </div>
+      <div class="sb-item" data-target="documents" data-personas="steward,consumer,cdo">
+        <span class="ico"><svg class="ico" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg></span>
+        Documents
+      </div>
+    </div>
+
+    <div class="sb-label" data-personas="steward,consumer,cdo">Dashboards</div>
+    <div class="sb-section sb-sub">
+      <div class="sb-item" data-target="dash-consolidated" data-personas="steward,consumer,cdo">Consolidated</div>
+      <div class="sb-item" data-target="dash-compliance" data-personas="steward,consumer,cdo">Compliance</div>
+      <div class="sb-item" data-target="dash-tech" data-personas="steward,cdo">Technical Fit <span class="ph-tag">stub</span></div>
+      <div class="sb-item" data-target="dash-knowledge" data-personas="steward,cdo">Knowledge Quality <span class="ph-tag">stub</span></div>
+    </div>
+
+    <div class="sb-label" data-personas="steward,cdo">Recommendations</div>
+    <div class="sb-section sb-sub">
+      <div class="sb-item" data-target="rec-doc" data-personas="steward,consumer,cdo">Document-level</div>
+      <div class="sb-item" data-target="rec-knowledge" data-personas="steward,cdo">Knowledge-level</div>
+    </div>
+
+    <div class="sb-section" style="margin-top: 8px;">
+      <div class="sb-item" data-target="runtime" data-personas="steward,consumer,cdo">
+        <span class="ico"><svg class="ico" viewBox="0 0 24 24"><path d="M12 2l3 7h7l-5.5 4.5L18 22l-6-4-6 4 1.5-8.5L2 9h7z"/></svg></span>
+        <span id="runtime-label">Runtime Gates</span>
+      </div>
+      <div class="sb-item" data-target="regulatory" data-personas="steward,cdo">
+        <span class="ico"><svg class="ico" viewBox="0 0 24 24"><path d="M12 2l9 4v6c0 5-3.5 9-9 10-5.5-1-9-5-9-10V6z"/></svg></span>
+        Regulatory Context <span class="ph-tag">stub</span>
+      </div>
+      <div class="sb-item" data-target="settings" data-personas="steward">
+        <span class="ico"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg></span>
+        Settings <span class="ph-tag">stub</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ============================ MAIN ============================ -->
+  <main class="main">
+    <div class="main-header">
+      <div>
+        <div class="crumb" id="crumb">CogniGate</div>
+        <h1 id="page-title">Overview</h1>
+      </div>
+      <div class="header-right">
+        <div class="persona-switcher" id="persona-switcher">
+          <div class="persona-opt active" data-persona="steward">Steward</div>
+          <div class="persona-opt" data-persona="consumer">Consumer</div>
+          <div class="persona-opt" data-persona="cdo">CDO</div>
+        </div>
+        <span class="pill green"><span class="dot"></span>SharePoint synced 4h ago</span>
+        <span class="pill orange">Mar 10:42</span>
+      </div>
+    </div>
+    <div class="main-body">
+
+      <!-- =================== P1 OVERVIEW =================== -->
+      <section class="screen active" id="screen-overview">
+        <!-- STEWARD VIEW -->
+        <div data-persona-view="steward">
+          <div class="banner info">
+            <div class="banner-content">
+              <div class="banner-title">Last evaluation is 31 days old</div>
+              <div class="banner-text">Recommended cadence for Credit Risk corpora: weekly. Run a fresh evaluation to refresh hard-stop status before tomorrow's risk committee.</div>
+            </div>
+            <button class="btn" data-target="evaluations">Run new evaluation →</button>
+          </div>
+
+          <div class="grid-4">
+            <div class="kpi">
+              <div class="kpi-label">Documents in scope</div>
+              <div class="kpi-value">342</div>
+              <div class="kpi-delta">+8 since last eval</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">CogniGate score</div>
+              <div class="kpi-value">3.4 <span style="font-size:14px;color:var(--text-faint);font-weight:500;">/ 5</span></div>
+              <div class="kpi-delta down">▾ 0.2 vs last month</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">Active hard stops</div>
+              <div class="kpi-value" style="color: var(--red);">4</div>
+              <div class="kpi-delta up">▴ 2 vs last month</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">Open alerts</div>
+              <div class="kpi-value" style="color: var(--yellow);">18</div>
+              <div class="kpi-delta">3 critical</div>
+            </div>
+          </div>
+
+          <div class="grid-3 mt-4">
+            <div class="engine-card" data-target="dash-compliance">
+              <div class="engine-card-head">
+                <div class="engine-icon"><svg class="ico" viewBox="0 0 24 24"><path d="M12 2l9 4v6c0 5-3.5 9-9 10-5.5-1-9-5-9-10V6z"/></svg></div>
+                <div class="engine-name">Compliance</div>
+              </div>
+              <div class="engine-score">2.8</div>
+              <div class="engine-score-label">Allowed on managed cloud (avg)</div>
+              <div class="dist">
+                <div class="dist-seg" style="flex:2.4;background:var(--green);"></div>
+                <div class="dist-seg" style="flex:3.1;background:#a3e635;"></div>
+                <div class="dist-seg" style="flex:2.6;background:var(--yellow);"></div>
+                <div class="dist-seg" style="flex:1.5;background:#fb923c;"></div>
+                <div class="dist-seg" style="flex:0.4;background:var(--red);"></div>
+              </div>
+              <div class="dist-legend">
+                <span>Open</span><span>Mgd cloud</span><span>Sovereign</span><span>Isolated</span><span>Excluded</span>
+              </div>
+              <div class="card-action mt-3">Drill down →</div>
+            </div>
+
+            <div class="engine-card" data-target="dash-tech">
+              <div class="engine-card-head">
+                <div class="engine-icon"><svg class="ico" viewBox="0 0 24 24"><polygon points="12 2 15 8.5 22 9.3 17 14 18.2 21 12 17.8 5.8 21 7 14 2 9.3 9 8.5"/></svg></div>
+                <div class="engine-name">Technical Fit</div>
+              </div>
+              <div class="engine-score">3.9</div>
+              <div class="engine-score-label">Significant preprocessing (avg)</div>
+              <div class="dist">
+                <div class="dist-seg" style="flex:1.2;background:var(--green);"></div>
+                <div class="dist-seg" style="flex:2.0;background:#a3e635;"></div>
+                <div class="dist-seg" style="flex:3.5;background:var(--yellow);"></div>
+                <div class="dist-seg" style="flex:2.4;background:#fb923c;"></div>
+                <div class="dist-seg" style="flex:0.9;background:var(--red);"></div>
+              </div>
+              <div class="dist-legend">
+                <span>Ready</span><span>Minor</span><span>Signif.</span><span>Heavy</span><span>N/proc</span>
+              </div>
+              <div class="card-action mt-3">Drill down →</div>
+            </div>
+
+            <div class="engine-card" data-target="dash-knowledge">
+              <div class="engine-card-head">
+                <div class="engine-icon"><svg class="ico" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2zM22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg></div>
+                <div class="engine-name">Knowledge Quality</div>
+              </div>
+              <div class="engine-score">3.5</div>
+              <div class="engine-score-label">Partial (avg)</div>
+              <div class="dist">
+                <div class="dist-seg" style="flex:1.4;background:var(--green);"></div>
+                <div class="dist-seg" style="flex:2.4;background:#a3e635;"></div>
+                <div class="dist-seg" style="flex:3.3;background:var(--yellow);"></div>
+                <div class="dist-seg" style="flex:2.0;background:#fb923c;"></div>
+                <div class="dist-seg" style="flex:0.9;background:var(--red);"></div>
+              </div>
+              <div class="dist-legend">
+                <span>Auth.</span><span>Reliable</span><span>Partial</span><span>Weak</span><span>Unrel.</span>
+              </div>
+              <div class="card-action mt-3">Drill down →</div>
+            </div>
+          </div>
+
+          <div class="card mt-4">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Evaluation history</div>
+                <div class="card-subtitle">Consolidated score · last 6 evaluations</div>
+              </div>
+            </div>
+            <svg viewBox="0 0 600 120" style="width:100%;height:120px;">
+              <defs>
+                <linearGradient id="gradLine" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#FF7900" stop-opacity="0.4"/>
+                  <stop offset="100%" stop-color="#FF7900" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <path d="M30,60 L130,55 L230,50 L330,45 L430,42 L530,52" stroke="#FF7900" stroke-width="2" fill="none"/>
+              <path d="M30,60 L130,55 L230,50 L330,45 L430,42 L530,52 L530,110 L30,110 Z" fill="url(#gradLine)"/>
+              <circle cx="30" cy="60" r="3" fill="#FF7900"/>
+              <circle cx="130" cy="55" r="3" fill="#FF7900"/>
+              <circle cx="230" cy="50" r="3" fill="#FF7900"/>
+              <circle cx="330" cy="45" r="3" fill="#FF7900"/>
+              <circle cx="430" cy="42" r="3" fill="#FF7900"/>
+              <circle cx="530" cy="52" r="4" fill="#FF7900" stroke="#fff" stroke-width="1"/>
+              <text x="30" y="105" fill="#6a6a6a" font-size="9" text-anchor="middle">Oct</text>
+              <text x="130" y="105" fill="#6a6a6a" font-size="9" text-anchor="middle">Nov</text>
+              <text x="230" y="105" fill="#6a6a6a" font-size="9" text-anchor="middle">Dec</text>
+              <text x="330" y="105" fill="#6a6a6a" font-size="9" text-anchor="middle">Jan</text>
+              <text x="430" y="105" fill="#6a6a6a" font-size="9" text-anchor="middle">Feb</text>
+              <text x="530" y="105" fill="#6a6a6a" font-size="9" text-anchor="middle">Mar</text>
+            </svg>
+          </div>
+        </div>
+
+        <!-- CONSUMER VIEW -->
+        <div data-persona-view="consumer">
+          <div class="banner info">
+            <div class="banner-content">
+              <div class="banner-title">147 documents available for your declared use case</div>
+              <div class="banner-text">RAG · Syndicated Loan Origination. 23 documents currently unavailable, see why below.</div>
+            </div>
+            <button class="btn" data-target="documents">Browse documents →</button>
+          </div>
+
+          <div class="grid-4">
+            <div class="kpi">
+              <div class="kpi-label">Documents you can query</div>
+              <div class="kpi-value">147</div>
+              <div class="kpi-delta">+3 cleared this week</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">Documents unavailable</div>
+              <div class="kpi-value" style="color: var(--yellow);">23</div>
+              <div class="kpi-delta">PII, traceability, freshness</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">Queries this week</div>
+              <div class="kpi-value">128</div>
+              <div class="kpi-delta">12 blocked at runtime</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">Last verdict refresh</div>
+              <div class="kpi-value" style="font-size:18px;">31d</div>
+              <div class="kpi-delta">Steward refreshing soon</div>
+            </div>
+          </div>
+
+          <div class="card mt-4">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Your recent queries</div>
+                <div class="card-subtitle">Last decisions made by the runtime gate on your behalf</div>
+              </div>
+              <button class="btn btn-ghost btn-sm" data-target="runtime">See full query log →</button>
+            </div>
+            <div class="query-row">
+              <div class="query-text">"What are the concentration limits for energy sector exposures above 200M EUR?"</div>
+              <div class="query-meta">
+                <span class="pill green"><span class="dot"></span>Allowed</span>
+                <span>10:48 today</span>
+                <span>4 documents retrieved</span>
+              </div>
+            </div>
+            <div class="query-row">
+              <div class="query-text">"Show me the latest ISDA contract terms with ACME Industries"</div>
+              <div class="query-meta">
+                <span class="pill orange"><span class="dot"></span>Routed (restricted)</span>
+                <span>10:42 today</span>
+                <span>1 document, redacted view</span>
+              </div>
+            </div>
+            <div class="query-row">
+              <div class="query-text">"Pull stress test outcomes for Q3 2025 syndicated operations"</div>
+              <div class="query-meta">
+                <span class="pill green"><span class="dot"></span>Allowed</span>
+                <span>09:15 today</span>
+                <span>2 documents retrieved</span>
+              </div>
+            </div>
+            <div class="query-row">
+              <div class="query-text">"Surface the risk memo for the Repsol origination from May"</div>
+              <div class="query-meta">
+                <span class="pill red"><span class="dot"></span>Blocked</span>
+                <span>Yesterday 17:22</span>
+                <span>Traceability hard stop</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-3 mt-4">
+            <div class="engine-card" data-target="dash-compliance">
+              <div class="engine-card-head">
+                <div class="engine-icon"><svg class="ico" viewBox="0 0 24 24"><path d="M12 2l9 4v6c0 5-3.5 9-9 10-5.5-1-9-5-9-10V6z"/></svg></div>
+                <div class="engine-name">Compliance</div>
+              </div>
+              <div class="engine-score">2.6</div>
+              <div class="engine-score-label">Filtered to your eligible subset</div>
+              <div class="card-action mt-3">Drill down →</div>
+            </div>
+            <div class="engine-card" data-target="dash-compliance">
+              <div class="engine-card-head">
+                <div class="engine-icon"><svg class="ico" viewBox="0 0 24 24"><polygon points="12 2 15 8.5 22 9.3 17 14 18.2 21 12 17.8 5.8 21 7 14 2 9.3 9 8.5"/></svg></div>
+                <div class="engine-name">Technical Fit</div>
+              </div>
+              <div class="engine-score">3.7</div>
+              <div class="engine-score-label">Filtered to your eligible subset</div>
+              <div class="card-action mt-3">Drill down →</div>
+            </div>
+            <div class="engine-card" data-target="dash-compliance">
+              <div class="engine-card-head">
+                <div class="engine-icon"><svg class="ico" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2zM22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg></div>
+                <div class="engine-name">Knowledge Quality</div>
+              </div>
+              <div class="engine-score">3.4</div>
+              <div class="engine-score-label">Filtered to your eligible subset</div>
+              <div class="card-action mt-3">Drill down →</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CDO VIEW -->
+        <div data-persona-view="cdo">
+          <div class="banner info">
+            <div class="banner-content">
+              <div class="banner-title">Group governance posture · 6 domains under CogniGate</div>
+              <div class="banner-text">Consolidated CogniGate score across all monitored domains. Drill into individual domains for detail.</div>
+            </div>
+          </div>
+
+          <div class="grid-4">
+            <div class="kpi">
+              <div class="kpi-label">Domains under governance</div>
+              <div class="kpi-value">6</div>
+              <div class="kpi-delta">+1 this quarter (Trade Finance)</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">Avg CogniGate score</div>
+              <div class="kpi-value">3.2 <span style="font-size:14px;color:var(--text-faint);font-weight:500;">/ 5</span></div>
+              <div class="kpi-delta down">▾ 0.1 vs last quarter</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">Total active hard stops</div>
+              <div class="kpi-value" style="color: var(--red);">23</div>
+              <div class="kpi-delta up">▴ 5 vs last quarter</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">Frameworks monitored</div>
+              <div class="kpi-value">14</div>
+              <div class="kpi-delta">EU baseline + ES overlay</div>
+            </div>
+          </div>
+
+          <div class="card mt-4">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Domains breakdown</div>
+                <div class="card-subtitle">Score, hard stops and corpus size per governed domain</div>
+              </div>
+            </div>
+            <table>
+              <thead>
+                <tr><th>Domain</th><th>Steward</th><th>Documents</th><th>Score</th><th>Hard stops</th><th>Last refresh</th></tr>
+              </thead>
+              <tbody>
+                <tr class="clickable">
+                  <td><strong>Corporate Credit Risk</strong></td>
+                  <td class="text-dim">M. Castaño</td>
+                  <td>342</td>
+                  <td><span class="score-chip score-3">3.4</span></td>
+                  <td><span class="score-chip score-hs">4</span></td>
+                  <td class="text-dim">31d ago</td>
+                </tr>
+                <tr class="clickable">
+                  <td><strong>Retail Banking Compliance</strong></td>
+                  <td class="text-dim">J. Vidal</td>
+                  <td>1,287</td>
+                  <td><span class="score-chip score-2">2.8</span></td>
+                  <td><span class="score-chip score-hs">7</span></td>
+                  <td class="text-dim">5d ago</td>
+                </tr>
+                <tr class="clickable">
+                  <td><strong>Treasury & Capital Markets</strong></td>
+                  <td class="text-dim">A. Bermejo</td>
+                  <td>586</td>
+                  <td><span class="score-chip score-3">3.1</span></td>
+                  <td><span class="score-chip score-hs">3</span></td>
+                  <td class="text-dim">12d ago</td>
+                </tr>
+                <tr class="clickable">
+                  <td><strong>Internal Audit</strong></td>
+                  <td class="text-dim">P. Garrido</td>
+                  <td>198</td>
+                  <td><span class="score-chip score-2">2.4</span></td>
+                  <td><span class="score-chip score-hs">2</span></td>
+                  <td class="text-dim">3d ago</td>
+                </tr>
+                <tr class="clickable">
+                  <td><strong>Regulatory Reporting</strong></td>
+                  <td class="text-dim">L. Ferrer</td>
+                  <td>764</td>
+                  <td><span class="score-chip score-4">3.8</span></td>
+                  <td><span class="score-chip score-hs">5</span></td>
+                  <td class="text-dim">18d ago</td>
+                </tr>
+                <tr class="clickable">
+                  <td><strong>Trade Finance</strong></td>
+                  <td class="text-dim">— unassigned</td>
+                  <td>421</td>
+                  <td><span class="score-chip score-4">3.9</span></td>
+                  <td><span class="score-chip score-hs">2</span></td>
+                  <td class="text-dim">2d ago</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="card mt-4">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Group score evolution</div>
+                <div class="card-subtitle">Consolidated CogniGate score across all 6 domains, last 6 months</div>
+              </div>
+            </div>
+            <svg viewBox="0 0 600 120" style="width:100%;height:120px;">
+              <defs>
+                <linearGradient id="gradLineCdo" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#FF7900" stop-opacity="0.4"/>
+                  <stop offset="100%" stop-color="#FF7900" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <path d="M30,55 L130,52 L230,48 L330,52 L430,55 L530,58" stroke="#FF7900" stroke-width="2" fill="none"/>
+              <path d="M30,55 L130,52 L230,48 L330,52 L430,55 L530,58 L530,110 L30,110 Z" fill="url(#gradLineCdo)"/>
+              <circle cx="30" cy="55" r="3" fill="#FF7900"/>
+              <circle cx="130" cy="52" r="3" fill="#FF7900"/>
+              <circle cx="230" cy="48" r="3" fill="#FF7900"/>
+              <circle cx="330" cy="52" r="3" fill="#FF7900"/>
+              <circle cx="430" cy="55" r="3" fill="#FF7900"/>
+              <circle cx="530" cy="58" r="4" fill="#FF7900" stroke="#fff" stroke-width="1"/>
+              <text x="30" y="105" fill="#6a6a6a" font-size="9" text-anchor="middle">Oct</text>
+              <text x="130" y="105" fill="#6a6a6a" font-size="9" text-anchor="middle">Nov</text>
+              <text x="230" y="105" fill="#6a6a6a" font-size="9" text-anchor="middle">Dec</text>
+              <text x="330" y="105" fill="#6a6a6a" font-size="9" text-anchor="middle">Jan</text>
+              <text x="430" y="105" fill="#6a6a6a" font-size="9" text-anchor="middle">Feb</text>
+              <text x="530" y="105" fill="#6a6a6a" font-size="9" text-anchor="middle">Mar</text>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================== P2 AGENT =================== -->
+      <section class="screen" id="screen-agent">
+        <div class="read-only-banner" data-persona-view="cdo">Read-only view · CDO does not edit steward agent configuration</div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Agent identity</div>
+              <div class="card-subtitle">Replica of the data steward responsible for this domain</div>
+            </div>
+            <span class="pill green"><span class="dot"></span>Active</span>
+          </div>
+          <div class="grid-2">
+            <div>
+              <div class="field-label">Name</div>
+              <div style="font-size:16px;font-weight:700;">María · Corporate Credit Risk</div>
+            </div>
+            <div>
+              <div class="field-label">Last edited</div>
+              <div style="font-size:13px;">12 days ago by María Castaño</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Natural language configuration</div>
+              <div class="card-subtitle">The agent inherits its persona, scope and red lines from this prompt</div>
+            </div>
+            <button class="btn btn-ghost btn-sm">Edit</button>
+          </div>
+          <textarea class="field-textarea" style="min-height:200px;">I'm María Castaño, data steward for the Corporate Credit Risk domain at Meridian Bank.
+
+My corpus contains risk reports, legal opinions, ISDA contracts, internal concentration policies and syndicated operation dossiers.
+
+The most frequent use cases are: RAG for analysts originating syndicated operations, support to weekly risk committees, and internal regulatory queries.
+
+Non-negotiable red lines:
+- Any PII of identifiable corporate clients must stay out of any RAG accessible beyond the origination team.
+- Documents without authorship traceability cannot feed committee responses.
+- Versions older than 18 months require manual validation before use.
+- ISDA contracts with bilateral confidentiality clauses are never exposed outside the signing unit.</textarea>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Resolved configuration</div>
+              <div class="card-subtitle">How the agent translated the prompt above into weights, hard stops and frameworks</div>
+            </div>
+          </div>
+          <div class="body-section-title" style="margin-top:0;">Dimension weights and hard stops</div>
+          <table>
+            <thead>
+              <tr><th>Engine</th><th>Dimension</th><th>Weight</th><th>Hard stop</th><th>Threshold</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><span class="pill orange">Compliance</span></td><td>PII & Sensitivity</td><td>0.95</td><td><span class="pill red"><span class="dot"></span>Active</span></td><td>0 unredacted PII for external RAG</td></tr>
+              <tr><td><span class="pill orange">Compliance</span></td><td>Intellectual Property</td><td>0.85</td><td><span class="pill red"><span class="dot"></span>Active</span></td><td>ISDA bilateral confidentiality</td></tr>
+              <tr><td><span class="pill orange">Compliance</span></td><td>Traceability & Provenance</td><td>0.90</td><td><span class="pill red"><span class="dot"></span>Active</span></td><td>No anonymous documents to committees</td></tr>
+              <tr><td><span class="pill blue">Technical Fit</span></td><td>Extraction Accuracy</td><td>0.70</td><td>—</td><td>—</td></tr>
+              <tr><td><span class="pill blue">Technical Fit</span></td><td>Structural Integrity</td><td>0.55</td><td>—</td><td>—</td></tr>
+              <tr><td><span class="pill blue">Technical Fit</span></td><td>Text Quality & Coherence</td><td>0.60</td><td>—</td><td>—</td></tr>
+              <tr><td><span class="pill yellow">Knowledge</span></td><td>Content Consistency</td><td>0.75</td><td>—</td><td>—</td></tr>
+              <tr><td><span class="pill yellow">Knowledge</span></td><td>Versioning & Authority</td><td>0.80</td><td><span class="pill yellow"><span class="dot"></span>Soft</span></td><td>Manual review if &gt; 18 months</td></tr>
+              <tr><td><span class="pill yellow">Knowledge</span></td><td>Recency & Freshness</td><td>0.70</td><td>—</td><td>—</td></tr>
+            </tbody>
+          </table>
+
+          <div class="body-section-title">Active regulatory frameworks</div>
+          <div class="row" style="flex-wrap:wrap;gap:8px;">
+            <span class="pill orange">GDPR</span>
+            <span class="pill orange">DORA</span>
+            <span class="pill orange">EU AI Act</span>
+            <span class="pill orange">EBA Guidelines</span>
+            <span class="pill orange">ECB Supervisory Expectations</span>
+            <span class="pill orange">MiFID II</span>
+            <span class="pill orange">Solvency II</span>
+            <span class="pill orange">LOPDGDD (ES)</span>
+            <span class="pill orange">Bank of Spain Circulars</span>
+          </div>
+
+          <div class="body-section-title">Internal policies loaded</div>
+          <div class="row" style="flex-wrap:wrap;gap:8px;">
+            <span class="pill">Information Classification Policy v4.1</span>
+            <span class="pill">Document Retention Policy v2.3</span>
+            <span class="pill">Internal AI Governance Framework v1.0</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Activity</div>
+              <div class="card-subtitle">Last actions performed by this agent</div>
+            </div>
+          </div>
+          <div class="log-row head">
+            <div>When</div><div>Action</div><div>Scope</div><div>Outcome</div>
+          </div>
+          <div class="log-row">
+            <div class="mono">12d ago</div>
+            <div>Configuration edited</div>
+            <div>Weights</div>
+            <div class="text-dim">PII weight raised 0.85 → 0.95</div>
+          </div>
+          <div class="log-row">
+            <div class="mono">31d ago</div>
+            <div>Evaluation triggered</div>
+            <div>Full corpus</div>
+            <div class="text-dim">334 documents · 6 hard stops resolved</div>
+          </div>
+          <div class="log-row">
+            <div class="mono">38d ago</div>
+            <div>Framework added</div>
+            <div>Compliance</div>
+            <div class="text-dim">Solvency II activated</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================== P3 SOURCES =================== -->
+      <section class="screen" id="screen-sources">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Connected sources</div>
+              <div class="card-subtitle">Repositories from which CogniGate ingests documents for this domain</div>
+            </div>
+            <button class="btn btn-ghost btn-sm">+ Add connector</button>
+          </div>
+          <div style="background:var(--bg-elev-2);border:1px solid var(--orange-border);border-radius:8px;padding:18px;">
+            <div class="between mb-3">
+              <div class="row">
+                <div style="width:38px;height:38px;background:#1a3a5c;border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:800;color:#7ec6ff;">SP</div>
+                <div>
+                  <div style="font-weight:700;font-size:14px;">SharePoint Online</div>
+                  <div class="mono text-faint">site: corporate-credit-risk · meridian-bank.sharepoint.com</div>
+                </div>
+              </div>
+              <span class="pill green"><span class="dot"></span>Synced</span>
+            </div>
+            <div class="grid-4 mt-3">
+              <div><div class="field-label">Documents indexed</div><div style="font-size:18px;font-weight:700;">342</div></div>
+              <div><div class="field-label">Last sync</div><div style="font-size:13px;">4 hours ago</div></div>
+              <div><div class="field-label">Permissions synced</div><div style="font-size:13px;">47 users · 8 groups</div></div>
+              <div><div class="field-label">New since last eval</div><div style="font-size:18px;font-weight:700;color:var(--orange);">+8</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Available connectors</div>
+              <div class="card-subtitle">Activated per engagement. SharePoint is the only one in the MVP scope.</div>
+            </div>
+          </div>
+          <div class="grid-3">
+            <div style="background:var(--bg-elev-2);border:1px dashed var(--border);border-radius:8px;padding:16px;opacity:0.6;">
+              <div style="font-weight:700;margin-bottom:6px;">SMB / File shares</div>
+              <div class="small text-dim">Network drives via SMB protocol. Available on demand.</div>
+            </div>
+            <div style="background:var(--bg-elev-2);border:1px dashed var(--border);border-radius:8px;padding:16px;opacity:0.6;">
+              <div style="font-weight:700;margin-bottom:6px;">Confluence</div>
+              <div class="small text-dim">Atlassian Confluence wikis via REST API.</div>
+            </div>
+            <div style="background:var(--bg-elev-2);border:1px dashed var(--border);border-radius:8px;padding:16px;opacity:0.6;">
+              <div style="font-weight:700;margin-bottom:6px;">Microsoft Teams</div>
+              <div class="small text-dim">Channel files and conversations via Graph.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================== P-NEW APPLICABILITY MATRIX =================== -->
+      <section class="screen" id="screen-applicability-matrix">
+        <div class="read-only-banner" data-persona-view="cdo">Read-only view · The applicability matrix is calibrated by the steward in coordination with the CogniGate engagement</div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Applicability matrix</div>
+              <div class="card-subtitle">Which dimensions apply to which content type, and at what default criticality. Runs before context weighting.</div>
+            </div>
+            <div class="row">
+              <span class="pill orange">Baseline</span>
+              <button class="btn btn-ghost btn-sm">Calibrate for domain</button>
+            </div>
+          </div>
+
+          <div class="small text-dim mb-3">The data type decides which dimensions are evaluated, before context decides how much each one weighs and where the hard stops are. Industry, domain and use case reweight every cell on the next stage: a High here can become a hard stop in one context, a Moderate in another.</div>
+
+          <table class="applicability-table">
+            <thead>
+              <tr>
+                <th class="dim-col">Dimension</th>
+                <th>Text / PDF</th>
+                <th>Image</th>
+                <th>Audio</th>
+                <th>Video</th>
+                <th>Structured</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="engine-row"><td colspan="6">Compliance</td></tr>
+              <tr>
+                <td class="dim-cell">PII & Sensitivity</td>
+                <td class="crit-high"><span class="crit-cell-label">High</span></td>
+                <td class="crit-high"><span class="crit-cell-label">High</span></td>
+                <td class="crit-high"><span class="crit-cell-label">High</span></td>
+                <td class="crit-high"><span class="crit-cell-label">High</span></td>
+                <td class="crit-high"><span class="crit-cell-label">High</span></td>
+              </tr>
+              <tr>
+                <td class="dim-cell">Intellectual Property</td>
+                <td class="crit-high"><span class="crit-cell-label">High</span></td>
+                <td class="crit-high"><span class="crit-cell-label">High</span></td>
+                <td class="crit-high"><span class="crit-cell-label">High</span></td>
+                <td class="crit-high"><span class="crit-cell-label">High</span></td>
+                <td class="crit-high"><span class="crit-cell-label">High</span></td>
+              </tr>
+              <tr>
+                <td class="dim-cell">Traceability & Provenance</td>
+                <td class="crit-critical"><span class="crit-cell-label">Critical</span></td>
+                <td class="crit-critical"><span class="crit-cell-label">Critical</span></td>
+                <td class="crit-critical"><span class="crit-cell-label">Critical</span></td>
+                <td class="crit-critical"><span class="crit-cell-label">Critical</span></td>
+                <td class="crit-critical"><span class="crit-cell-label">Critical</span></td>
+              </tr>
+
+              <tr class="engine-row"><td colspan="6">Technical Fit</td></tr>
+              <tr>
+                <td class="dim-cell">Extraction Accuracy</td>
+                <td class="crit-critical"><span class="crit-cell-label">Critical</span></td>
+                <td class="crit-critical"><span class="crit-cell-label">Critical</span></td>
+                <td class="crit-critical"><span class="crit-cell-label">Critical</span></td>
+                <td class="crit-critical"><span class="crit-cell-label">Critical</span></td>
+                <td class="crit-critical"><span class="crit-cell-label">Critical</span></td>
+              </tr>
+              <tr>
+                <td class="dim-cell">Structural Integrity</td>
+                <td class="crit-critical"><span class="crit-cell-label">Critical</span></td>
+                <td class="crit-na"><span class="crit-cell-label">N/A</span></td>
+                <td class="crit-na"><span class="crit-cell-label">N/A</span></td>
+                <td class="crit-na"><span class="crit-cell-label">N/A</span></td>
+                <td class="crit-critical"><span class="crit-cell-label">Critical</span></td>
+              </tr>
+              <tr>
+                <td class="dim-cell">Text Quality & Coherence</td>
+                <td class="crit-moderate"><span class="crit-cell-label">Moderate</span></td>
+                <td class="crit-moderate"><span class="crit-cell-label">Moderate</span></td>
+                <td class="crit-moderate"><span class="crit-cell-label">Moderate</span></td>
+                <td class="crit-moderate"><span class="crit-cell-label">Moderate</span></td>
+                <td class="crit-na"><span class="crit-cell-label">N/A</span></td>
+              </tr>
+
+              <tr class="engine-row"><td colspan="6">Knowledge Quality</td></tr>
+              <tr>
+                <td class="dim-cell">Content Consistency</td>
+                <td class="crit-moderate"><span class="crit-cell-label">Moderate</span></td>
+                <td class="crit-na"><span class="crit-cell-label">N/A</span></td>
+                <td class="crit-moderate"><span class="crit-cell-label">Moderate</span></td>
+                <td class="crit-moderate"><span class="crit-cell-label">Moderate</span></td>
+                <td class="crit-moderate"><span class="crit-cell-label">Moderate</span></td>
+              </tr>
+              <tr>
+                <td class="dim-cell">Versioning & Authority</td>
+                <td class="crit-high"><span class="crit-cell-label">High</span></td>
+                <td class="crit-high"><span class="crit-cell-label">High</span></td>
+                <td class="crit-high"><span class="crit-cell-label">High</span></td>
+                <td class="crit-high"><span class="crit-cell-label">High</span></td>
+                <td class="crit-high"><span class="crit-cell-label">High</span></td>
+              </tr>
+              <tr>
+                <td class="dim-cell">Recency & Freshness</td>
+                <td class="crit-high"><span class="crit-cell-label">High</span></td>
+                <td class="crit-high"><span class="crit-cell-label">High</span></td>
+                <td class="crit-high"><span class="crit-cell-label">High</span></td>
+                <td class="crit-high"><span class="crit-cell-label">High</span></td>
+                <td class="crit-high"><span class="crit-cell-label">High</span></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="matrix-legend">
+            <div class="matrix-legend-item"><div class="matrix-legend-swatch" style="background:#FF7900;"></div>Critical · failure vetoes use, not remediable</div>
+            <div class="matrix-legend-item"><div class="matrix-legend-swatch" style="background:#E8621C;"></div>High · strong driver, remediable</div>
+            <div class="matrix-legend-item"><div class="matrix-legend-swatch" style="background:#5C2A0A;"></div>Moderate · modulates priority</div>
+            <div class="matrix-legend-item"><div class="matrix-legend-swatch" style="background:#1A1A1A;border:1px solid #333;"></div>Not applicable</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Design principles</div>
+              <div class="card-subtitle">How this matrix was assembled and why it looks the way it does</div>
+            </div>
+          </div>
+          <div class="dim-box">
+            <div class="dim-head"><div class="dim-name">Critical only when non-remediable</div></div>
+            <div class="dim-detail">Extraction Accuracy and Traceability apply to every type. Structured data adds parseability. PII is always a heavy driver but remediable through redaction, masking or sovereign routing, so it sits at High, not Critical. Same logic for IP, Versioning and Recency.</div>
+          </div>
+          <div class="dim-box">
+            <div class="dim-head"><div class="dim-name">Image, audio and video are evidence, not claims</div></div>
+            <div class="dim-detail">These types are point-in-time evidence rather than competing claims, so Knowledge Quality dimensions modulate the verdict instead of blocking it.</div>
+          </div>
+          <div class="dim-box">
+            <div class="dim-head"><div class="dim-name">Matrix runs before context</div></div>
+            <div class="dim-detail">Industry, domain and use case reweight every cell on the next stage. A High here can become a hard stop in one context and a Moderate in another. The matrix is the floor, not the verdict.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================== P4 NEW EVALUATION =================== -->
+      <section class="screen" id="screen-evaluations">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">New evaluation</div>
+              <div class="card-subtitle">Configure the evaluation parameters and launch</div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field-label">1. Source <span class="lock-tag">locked</span></label>
+            <input class="field-input field-locked" value="SharePoint · corporate-credit-risk (342 documents)" readonly>
+          </div>
+
+          <div class="field">
+            <label class="field-label">2. Scope</label>
+            <div class="pill-group">
+              <div class="pill-option selected">All documents (342)</div>
+              <div class="pill-option">Modified since last eval (8)</div>
+              <div class="pill-option">Custom selection</div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label class="field-label">3. Industry <span class="lock-tag">from agent</span></label>
+              <input class="field-input field-locked" value="Financial Services" readonly>
+            </div>
+            <div class="field">
+              <label class="field-label">3. Domain <span class="lock-tag">from agent</span></label>
+              <input class="field-input field-locked" value="Credit Risk · Corporate" readonly>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field-label">4. Use case</label>
+            <select class="field-select">
+              <option>RAG · Syndicated Loan Origination</option>
+              <option>Risk Committee Assistant</option>
+              <option>Internal Regulatory Queries</option>
+              <option>No use case (intrinsic only)</option>
+            </select>
+            <div class="small text-faint mt-2">Intrinsic-only is a first-class mode. Use it when you want to qualify the corpus before any business scenario is attached.</div>
+          </div>
+
+          <div class="field">
+            <label class="field-label">5. Active dimensions <span class="lock-tag">applicability filter: text / pdf</span></label>
+            <div class="pill-group">
+              <div class="pill-option selected">PII & Sensitivity</div>
+              <div class="pill-option selected">Intellectual Property</div>
+              <div class="pill-option selected">Traceability & Provenance</div>
+              <div class="pill-option selected">Extraction Accuracy</div>
+              <div class="pill-option selected">Structural Integrity</div>
+              <div class="pill-option selected">Text Quality & Coherence</div>
+              <div class="pill-option selected">Content Consistency</div>
+              <div class="pill-option selected">Versioning & Authority</div>
+              <div class="pill-option selected">Recency & Freshness</div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field-label">6. Assessment phases</label>
+            <div class="pill-group">
+              <div class="pill-option locked-on">Step 1 · Intrinsic</div>
+              <div class="pill-option locked-on">Step 2 · Contextual</div>
+            </div>
+            <div class="small text-faint mt-2">A use case is selected, so both phases will run. If you select "No use case", Step 2 is automatically disabled until a use case is declared.</div>
+          </div>
+
+          <div class="field">
+            <label class="field-label">7. Operating mode</label>
+            <div class="pill-group">
+              <div class="pill-option locked-on">Batch Manual</div>
+              <div class="pill-option disabled">Batch Automatic</div>
+              <div class="pill-option disabled">Individual Document</div>
+            </div>
+            <div class="small text-faint mt-2">Batch Manual: María triggers a full evaluation on demand. The other modes exist in the platform but are not navigated in this prototype.</div>
+          </div>
+
+          <div class="row mt-4" style="justify-content:flex-end;">
+            <button class="btn btn-ghost">Save as draft</button>
+            <button class="btn btn-lg" data-target="eval-running">Launch evaluation →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================== P5 EVAL RUNNING =================== -->
+      <section class="screen" id="screen-eval-running">
+        <div class="banner info">
+          <div class="banner-content">
+            <div class="banner-title">Evaluation in progress</div>
+            <div class="banner-text">Run #47 · 342 documents · started 10:42 · use case: RAG · Syndicated Loan Origination</div>
+          </div>
+          <span class="pill orange"><span class="dot"></span>Running · 4m 12s</span>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Pipeline</div>
+              <div class="card-subtitle">Four stages, executed sequentially. The Data Steward Agent supervises the run end-to-end.</div>
+            </div>
+          </div>
+          <div class="pipeline">
+            <div class="pipe-stage done">
+              <div class="pipe-stage-num">1</div>
+              <div class="pipe-stage-name">Ingestion</div>
+              <div class="pipe-stage-status">342 / 342 docs</div>
+              <div class="hbar mt-3"><div class="hbar-fill" style="width:100%;background:var(--green);"></div></div>
+            </div>
+            <div class="pipe-stage done">
+              <div class="pipe-stage-num">2</div>
+              <div class="pipe-stage-name">Extraction</div>
+              <div class="pipe-stage-status">342 / 342 docs</div>
+              <div class="hbar mt-3"><div class="hbar-fill" style="width:100%;background:var(--green);"></div></div>
+            </div>
+            <div class="pipe-stage active">
+              <div class="pipe-stage-num">3</div>
+              <div class="pipe-stage-name">Analysis</div>
+              <div class="pipe-stage-status">298 / 342 docs</div>
+              <div class="hbar mt-3"><div class="hbar-fill" style="width:87%;"></div></div>
+            </div>
+            <div class="pipe-stage">
+              <div class="pipe-stage-num">4</div>
+              <div class="pipe-stage-name">Outputs</div>
+              <div class="pipe-stage-status">queued</div>
+              <div class="hbar mt-3"><div class="hbar-fill" style="width:0%;"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Analysis sub-phases</div>
+                <div class="card-subtitle">Two-step assessment in action</div>
+              </div>
+            </div>
+            <div class="dim-box" style="border-color: rgba(74,222,128,0.4);">
+              <div class="dim-head">
+                <div class="dim-name">Step 1 · Intrinsic pass</div>
+                <span class="pill green"><span class="dot"></span>Complete · 1m 48s</span>
+              </div>
+              <div class="dim-detail">Evaluates the structural and content properties of every document independently of any use case. Results cached for re-use.</div>
+            </div>
+            <div class="dim-box" style="border-color: var(--orange-border);">
+              <div class="dim-head">
+                <div class="dim-name">Step 2 · Contextual pass</div>
+                <span class="pill orange"><span class="dot"></span>87%</span>
+              </div>
+              <div class="dim-detail">Applies the regulatory baseline, hard stops and dimension weights of the declared use case (RAG · Syndicated Loan Origination) on top of the intrinsic results.</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Live counters</div>
+                <div class="card-subtitle">Updated as documents are scored</div>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div><div class="field-label">Ingested</div><div style="font-size:24px;font-weight:700;">342</div></div>
+              <div><div class="field-label">Extracted</div><div style="font-size:24px;font-weight:700;">342</div></div>
+              <div><div class="field-label">Scored</div><div style="font-size:24px;font-weight:700;">298</div></div>
+              <div><div class="field-label">Hard stops detected</div><div style="font-size:24px;font-weight:700;color:var(--red);">4</div></div>
+            </div>
+            <div class="mt-4">
+              <div class="small text-dim mb-2">Time elapsed</div>
+              <div class="hbar"><div class="hbar-fill" style="width:87%;"></div></div>
+              <div class="between mt-2 small text-faint"><span>4m 12s</span><span>est. 4m 50s</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row mt-4" style="justify-content:center;">
+          <button class="btn btn-lg" data-target="dash-consolidated">Skip to results →</button>
+        </div>
+      </section>
+
+      <!-- =================== P6 CONSOLIDATED DASHBOARD =================== -->
+      <section class="screen" id="screen-dash-consolidated">
+        <!-- STEWARD VIEW -->
+        <div data-persona-view="steward">
+          <div class="banner critical">
+            <div class="banner-content">
+              <div class="banner-title">4 documents triggered hard stops · 23 documents below compliance threshold</div>
+              <div class="banner-text">Hard stops grew from 2 to 4 vs the previous evaluation. All four are recent ISDA contracts and legal opinions with unredacted PII.</div>
+            </div>
+            <button class="btn" data-target="documents">Review flagged documents →</button>
+          </div>
+
+          <div class="grid-2 mb-4">
+            <div class="card" style="margin-bottom:0;">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">CogniGate score · consolidated</div>
+                  <div class="card-subtitle">Run #47 · 342 documents · 4m 50s</div>
+                </div>
+                <span class="pill green"><span class="dot"></span>Full verdict · use case applied</span>
+              </div>
+              <div class="row" style="gap:24px;">
+                <div>
+                  <div style="font-size:64px;font-weight:800;line-height:1;letter-spacing:-2px;">3.4</div>
+                  <div class="small text-dim">out of 5 · weighted across engines</div>
+                </div>
+                <div style="flex:1;">
+                  <div class="row" style="justify-content:space-between;font-size:11px;color:var(--text-faint);text-transform:uppercase;letter-spacing:0.6px;font-weight:700;">
+                    <span>vs last eval</span>
+                    <span style="color:var(--red);">▾ 0.2</span>
+                  </div>
+                  <div class="hbar mt-2" style="height:12px;"><div class="hbar-fill" style="width:68%;"></div></div>
+                  <div class="between mt-2 small text-faint"><span>0</span><span>5</span></div>
+                  <div class="mt-4 small text-dim">Aggregation: weighted combination of the three engines, with veto rules applied. Hard stops override the average. Sector formula: <span class="mono">Financial Services · v2.1</span></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card" style="margin-bottom:0;">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Hard stop summary</div>
+                  <div class="card-subtitle">Documents blocked from the declared use case</div>
+                </div>
+              </div>
+              <table>
+                <tbody>
+                  <tr><td><strong>PII exposure veto</strong></td><td class="text-dim">3 documents</td><td><span class="score-chip score-hs">HARD STOP</span></td></tr>
+                  <tr><td><strong>Traceability veto</strong></td><td class="text-dim">1 document</td><td><span class="score-chip score-hs">HARD STOP</span></td></tr>
+                  <tr><td><strong>Sensitivity veto</strong></td><td class="text-dim">0 documents</td><td><span class="pill green">Clear</span></td></tr>
+                  <tr><td><strong>IP / confidentiality veto</strong></td><td class="text-dim">0 documents</td><td><span class="pill green">Clear</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="grid-3 mb-4">
+            <div class="engine-card" data-target="dash-compliance">
+              <div class="engine-card-head">
+                <div class="engine-icon"><svg class="ico" viewBox="0 0 24 24"><path d="M12 2l9 4v6c0 5-3.5 9-9 10-5.5-1-9-5-9-10V6z"/></svg></div>
+                <div class="engine-name">Compliance</div>
+              </div>
+              <div class="engine-score" style="color:var(--red);">2.8</div>
+              <div class="engine-score-label">Allowed on managed cloud (avg)</div>
+              <div class="hist">
+                <div class="hist-bar" style="height:24%;"><span class="label">82</span></div>
+                <div class="hist-bar" style="height:31%;"><span class="label">106</span></div>
+                <div class="hist-bar" style="height:26%;"><span class="label">89</span></div>
+                <div class="hist-bar" style="height:18%;"><span class="label">61</span></div>
+                <div class="hist-bar" style="height:4%;background:var(--red);"><span class="label">4</span></div>
+              </div>
+              <div class="hist-axis"><div>L1</div><div>L2</div><div>L3</div><div>L4</div><div>L5</div></div>
+              <div class="card-action mt-3">Drill down →</div>
+            </div>
+
+            <div class="engine-card" data-target="dash-tech">
+              <div class="engine-card-head">
+                <div class="engine-icon"><svg class="ico" viewBox="0 0 24 24"><polygon points="12 2 15 8.5 22 9.3 17 14 18.2 21 12 17.8 5.8 21 7 14 2 9.3 9 8.5"/></svg></div>
+                <div class="engine-name">Technical Fit</div>
+              </div>
+              <div class="engine-score">3.9</div>
+              <div class="engine-score-label">Significant preprocessing (avg)</div>
+              <div class="hist">
+                <div class="hist-bar" style="height:12%;"><span class="label">41</span></div>
+                <div class="hist-bar" style="height:20%;"><span class="label">68</span></div>
+                <div class="hist-bar" style="height:35%;"><span class="label">120</span></div>
+                <div class="hist-bar" style="height:24%;"><span class="label">82</span></div>
+                <div class="hist-bar" style="height:9%;"><span class="label">31</span></div>
+              </div>
+              <div class="hist-axis"><div>L1</div><div>L2</div><div>L3</div><div>L4</div><div>L5</div></div>
+              <div class="card-action mt-3">Drill down →</div>
+            </div>
+
+            <div class="engine-card" data-target="dash-knowledge">
+              <div class="engine-card-head">
+                <div class="engine-icon"><svg class="ico" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2zM22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg></div>
+                <div class="engine-name">Knowledge Quality</div>
+              </div>
+              <div class="engine-score">3.5</div>
+              <div class="engine-score-label">Partial (avg)</div>
+              <div class="hist">
+                <div class="hist-bar" style="height:14%;"><span class="label">48</span></div>
+                <div class="hist-bar" style="height:24%;"><span class="label">82</span></div>
+                <div class="hist-bar" style="height:33%;"><span class="label">113</span></div>
+                <div class="hist-bar" style="height:20%;"><span class="label">68</span></div>
+                <div class="hist-bar" style="height:9%;"><span class="label">31</span></div>
+              </div>
+              <div class="hist-axis"><div>L1</div><div>L2</div><div>L3</div><div>L4</div><div>L5</div></div>
+              <div class="card-action mt-3">Drill down →</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Score distribution by dimension</div>
+                <div class="card-subtitle">9 dimensions × 3 engines · weighted by María's configuration</div>
+              </div>
+            </div>
+            <table>
+              <thead>
+                <tr><th>Engine</th><th>Dimension</th><th>Mechanism</th><th>Avg score</th><th style="width:30%;">Distribution</th><th>Weight</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><span class="pill orange">Compliance</span></td><td>PII & Sensitivity</td><td><span class="dim-mech llm">LLM-as-judge</span></td><td><strong>2.4</strong></td>
+                  <td><div class="dist" style="height:14px;"><div class="dist-seg" style="flex:2;background:var(--green);"></div><div class="dist-seg" style="flex:3;background:#a3e635;"></div><div class="dist-seg" style="flex:3;background:var(--yellow);"></div><div class="dist-seg" style="flex:1.5;background:#fb923c;"></div><div class="dist-seg" style="flex:0.3;background:var(--red);"></div></div></td>
+                  <td>0.95</td></tr>
+                <tr><td><span class="pill orange">Compliance</span></td><td>Intellectual Property</td><td><span class="dim-mech llm">LLM-as-judge</span></td><td><strong>2.1</strong></td>
+                  <td><div class="dist" style="height:14px;"><div class="dist-seg" style="flex:3;background:var(--green);"></div><div class="dist-seg" style="flex:3.5;background:#a3e635;"></div><div class="dist-seg" style="flex:2;background:var(--yellow);"></div><div class="dist-seg" style="flex:1;background:#fb923c;"></div><div class="dist-seg" style="flex:0.2;background:var(--red);"></div></div></td>
+                  <td>0.85</td></tr>
+                <tr><td><span class="pill orange">Compliance</span></td><td>Traceability & Provenance</td><td><span class="dim-mech det">Deterministic</span></td><td><strong>3.9</strong></td>
+                  <td><div class="dist" style="height:14px;"><div class="dist-seg" style="flex:1;background:var(--green);"></div><div class="dist-seg" style="flex:1.5;background:#a3e635;"></div><div class="dist-seg" style="flex:3;background:var(--yellow);"></div><div class="dist-seg" style="flex:3.5;background:#fb923c;"></div><div class="dist-seg" style="flex:1;background:var(--red);"></div></div></td>
+                  <td>0.90</td></tr>
+                <tr><td><span class="pill blue">Technical Fit</span></td><td>Extraction Accuracy</td><td><span class="dim-mech det">Deterministic</span></td><td><strong>3.6</strong></td>
+                  <td><div class="dist" style="height:14px;"><div class="dist-seg" style="flex:1.5;background:var(--green);"></div><div class="dist-seg" style="flex:2.5;background:#a3e635;"></div><div class="dist-seg" style="flex:3;background:var(--yellow);"></div><div class="dist-seg" style="flex:2;background:#fb923c;"></div><div class="dist-seg" style="flex:1;background:var(--red);"></div></div></td>
+                  <td>0.70</td></tr>
+                <tr><td><span class="pill blue">Technical Fit</span></td><td>Structural Integrity</td><td><span class="dim-mech det">Deterministic</span></td><td><strong>4.2</strong></td>
+                  <td><div class="dist" style="height:14px;"><div class="dist-seg" style="flex:0.8;background:var(--green);"></div><div class="dist-seg" style="flex:1.5;background:#a3e635;"></div><div class="dist-seg" style="flex:3;background:var(--yellow);"></div><div class="dist-seg" style="flex:3.5;background:#fb923c;"></div><div class="dist-seg" style="flex:1.2;background:var(--red);"></div></div></td>
+                  <td>0.55</td></tr>
+                <tr><td><span class="pill blue">Technical Fit</span></td><td>Text Quality & Coherence</td><td><span class="dim-mech llm">LLM-as-judge</span></td><td><strong>3.7</strong></td>
+                  <td><div class="dist" style="height:14px;"><div class="dist-seg" style="flex:1.2;background:var(--green);"></div><div class="dist-seg" style="flex:2;background:#a3e635;"></div><div class="dist-seg" style="flex:3.5;background:var(--yellow);"></div><div class="dist-seg" style="flex:2.5;background:#fb923c;"></div><div class="dist-seg" style="flex:0.8;background:var(--red);"></div></div></td>
+                  <td>0.60</td></tr>
+                <tr><td><span class="pill yellow">Knowledge</span></td><td>Content Consistency</td><td><span class="dim-mech llm">LLM-as-judge</span></td><td><strong>3.4</strong></td>
+                  <td><div class="dist" style="height:14px;"><div class="dist-seg" style="flex:1.5;background:var(--green);"></div><div class="dist-seg" style="flex:2.5;background:#a3e635;"></div><div class="dist-seg" style="flex:3;background:var(--yellow);"></div><div class="dist-seg" style="flex:2;background:#fb923c;"></div><div class="dist-seg" style="flex:1;background:var(--red);"></div></div></td>
+                  <td>0.75</td></tr>
+                <tr><td><span class="pill yellow">Knowledge</span></td><td>Versioning & Authority</td><td><span class="dim-mech cal">Client-calibrated</span></td><td><strong>3.8</strong></td>
+                  <td><div class="dist" style="height:14px;"><div class="dist-seg" style="flex:1;background:var(--green);"></div><div class="dist-seg" style="flex:2;background:#a3e635;"></div><div class="dist-seg" style="flex:3;background:var(--yellow);"></div><div class="dist-seg" style="flex:3;background:#fb923c;"></div><div class="dist-seg" style="flex:1;background:var(--red);"></div></div></td>
+                  <td>0.80</td></tr>
+                <tr><td><span class="pill yellow">Knowledge</span></td><td>Recency & Freshness</td><td><span class="dim-mech det">Deterministic</span></td><td><strong>3.3</strong></td>
+                  <td><div class="dist" style="height:14px;"><div class="dist-seg" style="flex:2;background:var(--green);"></div><div class="dist-seg" style="flex:2.5;background:#a3e635;"></div><div class="dist-seg" style="flex:3;background:var(--yellow);"></div><div class="dist-seg" style="flex:1.5;background:#fb923c;"></div><div class="dist-seg" style="flex:1;background:var(--red);"></div></div></td>
+                  <td>0.70</td></tr>
+              </tbody>
+            </table>
+            <div class="small text-faint mt-4">Each dimension is evaluated through one of three mechanisms: deterministic rules, LLM-as-judge, or client-calibrated thresholds. The full per-dimension evaluation matrix is work in progress.</div>
+          </div>
+        </div>
+
+        <!-- CONSUMER VIEW -->
+        <div data-persona-view="consumer">
+          <div class="banner info">
+            <div class="banner-content">
+              <div class="banner-title">Eligibility view · filtered to your declared use case</div>
+              <div class="banner-text">RAG · Syndicated Loan Origination. Hard stops affecting your eligible subset are listed below. Documents blocked for this use case are not visible.</div>
+            </div>
+          </div>
+
+          <div class="grid-2 mb-4">
+            <div class="card" style="margin-bottom:0;">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Eligibility score</div>
+                  <div class="card-subtitle">Across the 147 documents available to your use case</div>
+                </div>
+                <span class="pill green"><span class="dot"></span>Filtered subset</span>
+              </div>
+              <div style="font-size:56px;font-weight:800;line-height:1;letter-spacing:-2px;">3.6</div>
+              <div class="small text-dim mt-2">Higher than the corpus average because blocked documents are excluded from your view</div>
+            </div>
+
+            <div class="card" style="margin-bottom:0;">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">What you cannot reach</div>
+                  <div class="card-subtitle">Aggregated reasons, not individual documents</div>
+                </div>
+              </div>
+              <table>
+                <tbody>
+                  <tr><td><strong>PII exposure</strong></td><td class="text-dim">14 documents</td><td><span class="pill yellow">Steward action pending</span></td></tr>
+                  <tr><td><strong>Traceability</strong></td><td class="text-dim">5 documents</td><td><span class="pill yellow">Steward action pending</span></td></tr>
+                  <tr><td><strong>Stale version</strong></td><td class="text-dim">4 documents</td><td><span class="pill yellow">Steward action pending</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="grid-3 mb-4">
+            <div class="engine-card">
+              <div class="engine-card-head">
+                <div class="engine-icon"><svg class="ico" viewBox="0 0 24 24"><path d="M12 2l9 4v6c0 5-3.5 9-9 10-5.5-1-9-5-9-10V6z"/></svg></div>
+                <div class="engine-name">Compliance</div>
+              </div>
+              <div class="engine-score">2.6</div>
+              <div class="engine-score-label">Allowed on managed cloud (avg)</div>
+            </div>
+            <div class="engine-card">
+              <div class="engine-card-head">
+                <div class="engine-icon"><svg class="ico" viewBox="0 0 24 24"><polygon points="12 2 15 8.5 22 9.3 17 14 18.2 21 12 17.8 5.8 21 7 14 2 9.3 9 8.5"/></svg></div>
+                <div class="engine-name">Technical Fit</div>
+              </div>
+              <div class="engine-score">3.7</div>
+              <div class="engine-score-label">Significant preprocessing (avg)</div>
+            </div>
+            <div class="engine-card">
+              <div class="engine-card-head">
+                <div class="engine-icon"><svg class="ico" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2zM22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg></div>
+                <div class="engine-name">Knowledge Quality</div>
+              </div>
+              <div class="engine-score">3.4</div>
+              <div class="engine-score-label">Partial (avg)</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CDO VIEW -->
+        <div data-persona-view="cdo">
+          <div class="read-only-banner">Read-only view · Cross-domain consolidation</div>
+
+          <div class="grid-2 mb-4">
+            <div class="card" style="margin-bottom:0;">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Group consolidated score</div>
+                  <div class="card-subtitle">Weighted average across 6 governed domains</div>
+                </div>
+              </div>
+              <div class="row" style="gap:24px;">
+                <div>
+                  <div style="font-size:64px;font-weight:800;line-height:1;letter-spacing:-2px;">3.2</div>
+                  <div class="small text-dim">out of 5 · group level</div>
+                </div>
+                <div style="flex:1;">
+                  <div class="row" style="justify-content:space-between;font-size:11px;color:var(--text-faint);text-transform:uppercase;letter-spacing:0.6px;font-weight:700;">
+                    <span>vs last quarter</span>
+                    <span style="color:var(--red);">▾ 0.1</span>
+                  </div>
+                  <div class="hbar mt-2" style="height:12px;"><div class="hbar-fill" style="width:64%;"></div></div>
+                  <div class="between mt-2 small text-faint"><span>0</span><span>5</span></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card" style="margin-bottom:0;">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Hard stops by domain</div>
+                  <div class="card-subtitle">23 active hard stops across the group</div>
+                </div>
+              </div>
+              <table>
+                <tbody>
+                  <tr><td><strong>Retail Banking Compliance</strong></td><td class="text-dim">7 hard stops</td><td><span class="score-chip score-hs">7</span></td></tr>
+                  <tr><td><strong>Regulatory Reporting</strong></td><td class="text-dim">5 hard stops</td><td><span class="score-chip score-hs">5</span></td></tr>
+                  <tr><td><strong>Corporate Credit Risk</strong></td><td class="text-dim">4 hard stops</td><td><span class="score-chip score-hs">4</span></td></tr>
+                  <tr><td><strong>Treasury & Capital Markets</strong></td><td class="text-dim">3 hard stops</td><td><span class="score-chip score-hs">3</span></td></tr>
+                  <tr><td><strong>Internal Audit</strong></td><td class="text-dim">2 hard stops</td><td><span class="score-chip score-hs">2</span></td></tr>
+                  <tr><td><strong>Trade Finance</strong></td><td class="text-dim">2 hard stops</td><td><span class="score-chip score-hs">2</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="grid-3 mb-4">
+            <div class="engine-card">
+              <div class="engine-card-head">
+                <div class="engine-icon"><svg class="ico" viewBox="0 0 24 24"><path d="M12 2l9 4v6c0 5-3.5 9-9 10-5.5-1-9-5-9-10V6z"/></svg></div>
+                <div class="engine-name">Compliance · Group</div>
+              </div>
+              <div class="engine-score">2.6</div>
+              <div class="engine-score-label">Allowed on managed cloud (avg)</div>
+            </div>
+            <div class="engine-card">
+              <div class="engine-card-head">
+                <div class="engine-icon"><svg class="ico" viewBox="0 0 24 24"><polygon points="12 2 15 8.5 22 9.3 17 14 18.2 21 12 17.8 5.8 21 7 14 2 9.3 9 8.5"/></svg></div>
+                <div class="engine-name">Technical Fit · Group</div>
+              </div>
+              <div class="engine-score">3.5</div>
+              <div class="engine-score-label">Significant preprocessing (avg)</div>
+            </div>
+            <div class="engine-card">
+              <div class="engine-card-head">
+                <div class="engine-icon"><svg class="ico" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2zM22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg></div>
+                <div class="engine-name">Knowledge · Group</div>
+              </div>
+              <div class="engine-score">3.4</div>
+              <div class="engine-score-label">Partial (avg)</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================== P7 COMPLIANCE DASHBOARD =================== -->
+      <section class="screen" id="screen-dash-compliance">
+        <div class="grid-2 mb-4">
+          <div class="card" style="margin-bottom:0;">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Compliance score</div>
+                <div class="card-subtitle">Engine average across the 342 documents</div>
+              </div>
+              <span class="pill orange">Engine 1 of 3</span>
+            </div>
+            <div style="font-size:56px;font-weight:800;line-height:1;letter-spacing:-2px;color:var(--red);">2.8</div>
+            <div class="small text-dim mt-2">Allowed on managed cloud · average across documents</div>
+            <div class="hist mt-4">
+              <div class="hist-bar" style="height:24%;background:var(--green);"><span class="label">82</span></div>
+              <div class="hist-bar" style="height:31%;background:#a3e635;"><span class="label">106</span></div>
+              <div class="hist-bar" style="height:26%;background:var(--yellow);"><span class="label">89</span></div>
+              <div class="hist-bar" style="height:18%;background:#fb923c;"><span class="label">61</span></div>
+              <div class="hist-bar" style="height:4%;background:var(--red);"><span class="label">4</span></div>
+            </div>
+            <div class="hist-axis">
+              <div>Open use</div><div>Mgd cloud</div><div>Sovereign</div><div>Isolated</div><div>Excluded</div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:0;">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Sub-dimensions</div>
+                <div class="card-subtitle">3 dimensions composing the Compliance engine</div>
+              </div>
+            </div>
+            <div class="dim-box">
+              <div class="dim-head">
+                <div><span class="dim-name">PII & Sensitivity</span><span class="dim-mech llm">LLM-as-judge</span></div>
+                <span class="score-chip score-2">2.4</span>
+              </div>
+              <div class="dim-detail">14 documents with detected unredacted PII entities. 3 trigger hard stop under the declared use case.</div>
+            </div>
+            <div class="dim-box">
+              <div class="dim-head">
+                <div><span class="dim-name">Intellectual Property</span><span class="dim-mech llm">LLM-as-judge</span></div>
+                <span class="score-chip score-2">2.1</span>
+              </div>
+              <div class="dim-detail">11 documents with bilateral confidentiality clauses. None trigger hard stop yet.</div>
+            </div>
+            <div class="dim-box">
+              <div class="dim-head">
+                <div><span class="dim-name">Traceability & Provenance</span><span class="dim-mech det">Deterministic</span></div>
+                <span class="score-chip score-4">3.9</span>
+              </div>
+              <div class="dim-detail">1 document without verifiable authorship. Hard stop active (committee use case).</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Regulatory hit map</div>
+              <div class="card-subtitle">Frameworks that touch this corpus and their current state</div>
+            </div>
+          </div>
+          <div class="reg-row">
+            <div><div class="reg-name">GDPR</div><div class="reg-meta">EU baseline · personal data protection</div></div>
+            <div class="text-dim">342 applicable</div>
+            <div><span class="pill yellow">23 issues</span></div>
+            <div class="card-action">View →</div>
+          </div>
+          <div class="reg-row">
+            <div><div class="reg-name">DORA</div><div class="reg-meta">ICT risk and operational resilience</div></div>
+            <div class="text-dim">89 applicable</div>
+            <div><span class="pill green">0 issues</span></div>
+            <div class="card-action">View →</div>
+          </div>
+          <div class="reg-row">
+            <div><div class="reg-name">EU AI Act</div><div class="reg-meta">High-risk AI in credit and underwriting</div></div>
+            <div class="text-dim">342 applicable</div>
+            <div><span class="pill red">4 hard stops</span></div>
+            <div class="card-action">View →</div>
+          </div>
+          <div class="reg-row">
+            <div><div class="reg-name">EBA Guidelines</div><div class="reg-meta">Supervisory expectations</div></div>
+            <div class="text-dim">156 applicable</div>
+            <div><span class="pill yellow">8 issues</span></div>
+            <div class="card-action">View →</div>
+          </div>
+          <div class="reg-row">
+            <div><div class="reg-name">MiFID II</div><div class="reg-meta">Record-keeping and client information</div></div>
+            <div class="text-dim">42 applicable</div>
+            <div><span class="pill green">0 issues</span></div>
+            <div class="card-action">View →</div>
+          </div>
+          <div class="reg-row">
+            <div><div class="reg-name">Solvency II</div><div class="reg-meta">Capital and risk data quality</div></div>
+            <div class="text-dim">28 applicable</div>
+            <div><span class="pill green">0 issues</span></div>
+            <div class="card-action">View →</div>
+          </div>
+          <div class="reg-row">
+            <div><div class="reg-name">LOPDGDD</div><div class="reg-meta">Spanish GDPR implementation · Ley Orgánica 3/2018</div></div>
+            <div class="text-dim">342 applicable</div>
+            <div><span class="pill yellow">11 issues</span></div>
+            <div class="card-action">View →</div>
+          </div>
+          <div class="reg-row">
+            <div><div class="reg-name">Bank of Spain Circulars</div><div class="reg-meta">Banking supervisory framework</div></div>
+            <div class="text-dim">76 applicable</div>
+            <div><span class="pill green">0 issues</span></div>
+            <div class="card-action">View →</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Active hard stops</div>
+              <div class="card-subtitle">Documents that the Compliance engine has blocked for the declared use case</div>
+            </div>
+            <button class="btn btn-ghost btn-sm" data-target="documents">View all in browser →</button>
+          </div>
+          <table>
+            <thead>
+              <tr><th>Document</th><th>Reason</th><th>Framework</th><th>Action</th></tr>
+            </thead>
+            <tbody>
+              <tr class="clickable" data-target="doc-detail">
+                <td><strong>ISDA_Contract_ACME_Industries_2025-09.pdf</strong></td>
+                <td>14 PII entities detected</td>
+                <td><span class="pill red">GDPR + AI Act</span></td>
+                <td><span class="card-action">Open →</span></td>
+              </tr>
+              <tr class="clickable" data-target="doc-detail">
+                <td><strong>ISDA_Contract_Iberian_Construction_2025-08.pdf</strong></td>
+                <td>9 PII entities detected</td>
+                <td><span class="pill red">GDPR + AI Act</span></td>
+                <td><span class="card-action">Open →</span></td>
+              </tr>
+              <tr class="clickable" data-target="doc-detail">
+                <td><strong>Legal_Opinion_Syndicated_Op_42891_v2.pdf</strong></td>
+                <td>7 PII entities + bilateral confidentiality</td>
+                <td><span class="pill red">GDPR + AI Act</span></td>
+                <td><span class="card-action">Open →</span></td>
+              </tr>
+              <tr class="clickable" data-target="doc-detail">
+                <td><strong>Risk_Memo_Anonymous_Draft.pdf</strong></td>
+                <td>No verifiable authorship</td>
+                <td><span class="pill red">EBA Guidelines</span></td>
+                <td><span class="card-action">Open →</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- =================== P8 DOCUMENTS BROWSER =================== -->
+      <section class="screen" id="screen-documents">
+        <!-- STEWARD VIEW -->
+        <div data-persona-view="steward">
+          <div class="filter-bar">
+            <span class="small text-faint">Filters:</span>
+            <span class="filter-chip">Compliance ≤ 2 <span class="x">×</span></span>
+            <span class="filter-chip">Source: SharePoint <span class="x">×</span></span>
+            <input class="field-input" placeholder="Search by name, owner, path…" style="flex:1;max-width:280px;">
+            <span class="small text-dim" style="margin-left:auto;"><strong>23</strong> of 342 documents</span>
+          </div>
+
+          <div class="card" style="padding:0;overflow:hidden;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Document</th>
+                  <th>Modified</th>
+                  <th>Owner</th>
+                  <th>Compl.</th>
+                  <th>Tech.</th>
+                  <th>Knwl.</th>
+                  <th>CogniGate</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="clickable" data-target="doc-detail">
+                  <td><strong>ISDA_Contract_ACME_Industries_2025-09.pdf</strong><div class="mono text-faint">/contracts/isda/2025</div></td>
+                  <td class="text-dim">2025-09-12</td>
+                  <td class="text-dim">L. Ferrer</td>
+                  <td><span class="score-chip score-5">5</span></td>
+                  <td><span class="score-chip score-1">1</span></td>
+                  <td><span class="score-chip score-2">2</span></td>
+                  <td><span class="score-chip score-hs">HARD STOP</span></td>
+                  <td><span class="pill red"><span class="dot"></span>Blocked</span></td>
+                </tr>
+                <tr class="clickable" data-target="doc-detail">
+                  <td><strong>ISDA_Contract_Iberian_Construction_2025-08.pdf</strong><div class="mono text-faint">/contracts/isda/2025</div></td>
+                  <td class="text-dim">2025-08-30</td>
+                  <td class="text-dim">L. Ferrer</td>
+                  <td><span class="score-chip score-5">5</span></td>
+                  <td><span class="score-chip score-1">1</span></td>
+                  <td><span class="score-chip score-2">2</span></td>
+                  <td><span class="score-chip score-hs">HARD STOP</span></td>
+                  <td><span class="pill red"><span class="dot"></span>Blocked</span></td>
+                </tr>
+                <tr class="clickable" data-target="doc-detail">
+                  <td><strong>Legal_Opinion_Syndicated_Op_42891_v2.pdf</strong><div class="mono text-faint">/legal/opinions/2025</div></td>
+                  <td class="text-dim">2025-09-04</td>
+                  <td class="text-dim">M. Aguirre</td>
+                  <td><span class="score-chip score-5">5</span></td>
+                  <td><span class="score-chip score-2">2</span></td>
+                  <td><span class="score-chip score-3">3</span></td>
+                  <td><span class="score-chip score-hs">HARD STOP</span></td>
+                  <td><span class="pill red"><span class="dot"></span>Blocked</span></td>
+                </tr>
+                <tr class="clickable" data-target="doc-detail">
+                  <td><strong>Risk_Memo_Anonymous_Draft.pdf</strong><div class="mono text-faint">/drafts</div></td>
+                  <td class="text-dim">2025-09-01</td>
+                  <td class="text-dim">— unknown</td>
+                  <td><span class="score-chip score-5">5</span></td>
+                  <td><span class="score-chip score-3">3</span></td>
+                  <td><span class="score-chip score-4">4</span></td>
+                  <td><span class="score-chip score-hs">HARD STOP</span></td>
+                  <td><span class="pill red"><span class="dot"></span>Blocked</span></td>
+                </tr>
+                <tr class="clickable" data-target="doc-detail">
+                  <td><strong>Risk_Report_ACME_Industries_Q3_2025.pdf</strong><div class="mono text-faint">/risk-reports/2025/Q3</div></td>
+                  <td class="text-dim">2025-10-02</td>
+                  <td class="text-dim">P. Garrido</td>
+                  <td><span class="score-chip score-2">2</span></td>
+                  <td><span class="score-chip score-2">2</span></td>
+                  <td><span class="score-chip score-3">3</span></td>
+                  <td><span class="score-chip score-3">3</span></td>
+                  <td><span class="pill yellow"><span class="dot"></span>Warning</span></td>
+                </tr>
+                <tr class="clickable" data-target="doc-detail">
+                  <td><strong>Risk_Report_Iberian_Construction_Q3_2025.pdf</strong><div class="mono text-faint">/risk-reports/2025/Q3</div></td>
+                  <td class="text-dim">2025-09-29</td>
+                  <td class="text-dim">P. Garrido</td>
+                  <td><span class="score-chip score-2">2</span></td>
+                  <td><span class="score-chip score-2">2</span></td>
+                  <td><span class="score-chip score-2">2</span></td>
+                  <td><span class="score-chip score-2">2</span></td>
+                  <td><span class="pill yellow"><span class="dot"></span>Warning</span></td>
+                </tr>
+                <tr class="clickable" data-target="doc-detail">
+                  <td><strong>Risk_Committee_Memo_2025-08.pdf</strong><div class="mono text-faint">/committees/risk/2025</div></td>
+                  <td class="text-dim">2025-08-22</td>
+                  <td class="text-dim">M. Castaño</td>
+                  <td><span class="score-chip score-2">2</span></td>
+                  <td><span class="score-chip score-1">1</span></td>
+                  <td><span class="score-chip score-2">2</span></td>
+                  <td><span class="score-chip score-2">2</span></td>
+                  <td><span class="pill yellow"><span class="dot"></span>Warning</span></td>
+                </tr>
+                <tr class="clickable" data-target="doc-detail">
+                  <td><strong>Syndication_Dossier_Andalusia_Solar.pdf</strong><div class="mono text-faint">/syndicated-ops/2025</div></td>
+                  <td class="text-dim">2025-09-18</td>
+                  <td class="text-dim">J. Romero</td>
+                  <td><span class="score-chip score-2">2</span></td>
+                  <td><span class="score-chip score-2">2</span></td>
+                  <td><span class="score-chip score-2">2</span></td>
+                  <td><span class="score-chip score-2">2</span></td>
+                  <td><span class="pill yellow"><span class="dot"></span>Warning</span></td>
+                </tr>
+                <tr class="clickable" data-target="doc-detail">
+                  <td><strong>ISDA_Contract_Telefonica_Holdings_2024-12.pdf</strong><div class="mono text-faint">/contracts/isda/2024</div></td>
+                  <td class="text-dim">2024-12-15</td>
+                  <td class="text-dim">L. Ferrer</td>
+                  <td><span class="score-chip score-2">2</span></td>
+                  <td><span class="score-chip score-1">1</span></td>
+                  <td><span class="score-chip score-3">3</span></td>
+                  <td><span class="score-chip score-2">2</span></td>
+                  <td><span class="pill yellow"><span class="dot"></span>Warning</span></td>
+                </tr>
+                <tr class="clickable" data-target="doc-detail">
+                  <td><strong>Risk_Concentration_Policy_v2.8.pdf</strong><div class="mono text-faint">/policies/concentration</div></td>
+                  <td class="text-dim">2024-03-04</td>
+                  <td class="text-dim">M. Castaño</td>
+                  <td><span class="score-chip score-1">1</span></td>
+                  <td><span class="score-chip score-1">1</span></td>
+                  <td><span class="score-chip score-4">4</span></td>
+                  <td><span class="score-chip score-2">2</span></td>
+                  <td><span class="pill yellow"><span class="dot"></span>Stale version</span></td>
+                </tr>
+                <tr class="clickable" data-target="doc-detail">
+                  <td><strong>Stress_Test_Report_2025_H1.pdf</strong><div class="mono text-faint">/stress-tests/2025</div></td>
+                  <td class="text-dim">2025-07-11</td>
+                  <td class="text-dim">A. Bermejo</td>
+                  <td><span class="score-chip score-2">2</span></td>
+                  <td><span class="score-chip score-2">2</span></td>
+                  <td><span class="score-chip score-2">2</span></td>
+                  <td><span class="score-chip score-2">2</span></td>
+                  <td><span class="pill yellow"><span class="dot"></span>Warning</span></td>
+                </tr>
+                <tr class="clickable" data-target="doc-detail">
+                  <td><strong>Collateral_Agreement_Endesa_2025.pdf</strong><div class="mono text-faint">/collateral/2025</div></td>
+                  <td class="text-dim">2025-06-19</td>
+                  <td class="text-dim">L. Ferrer</td>
+                  <td><span class="score-chip score-2">2</span></td>
+                  <td><span class="score-chip score-2">2</span></td>
+                  <td><span class="score-chip score-3">3</span></td>
+                  <td><span class="score-chip score-2">2</span></td>
+                  <td><span class="pill yellow"><span class="dot"></span>Warning</span></td>
+                </tr>
+                <tr class="clickable" data-target="doc-detail">
+                  <td><strong>Origination_Memo_Repsol_Q2.pdf</strong><div class="mono text-faint">/origination/2025</div></td>
+                  <td class="text-dim">2025-05-23</td>
+                  <td class="text-dim">J. Romero</td>
+                  <td><span class="score-chip score-2">2</span></td>
+                  <td><span class="score-chip score-1">1</span></td>
+                  <td><span class="score-chip score-3">3</span></td>
+                  <td><span class="score-chip score-2">2</span></td>
+                  <td><span class="pill yellow"><span class="dot"></span>Warning</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="small text-faint mt-3" style="text-align:center;">Showing 13 of 23 filtered documents</div>
+        </div>
+
+        <!-- CONSUMER VIEW -->
+        <div data-persona-view="consumer">
+          <div class="filter-bar">
+            <span class="small text-faint">Filters:</span>
+            <span class="filter-chip">Eligible for: RAG · Syndicated Loan Origination <span class="x">×</span></span>
+            <input class="field-input" placeholder="Search by name…" style="flex:1;max-width:280px;">
+            <span class="small text-dim" style="margin-left:auto;"><strong>147</strong> available · <strong>23</strong> unavailable</span>
+          </div>
+
+          <div class="banner info">
+            <div class="banner-content">
+              <div class="banner-title">Catalog filtered to documents you can query</div>
+              <div class="banner-text">Documents currently blocked from your use case are not shown. The steward is responsible for clearing them.</div>
+            </div>
+            <button class="btn btn-ghost btn-sm">See unavailable reasons</button>
+          </div>
+
+          <div class="card" style="padding:0;overflow:hidden;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Document</th>
+                  <th>Modified</th>
+                  <th>Owner</th>
+                  <th>Eligibility</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="clickable" data-target="doc-detail">
+                  <td><strong>Risk_Report_ACME_Industries_Q3_2025.pdf</strong><div class="mono text-faint">/risk-reports/2025/Q3</div></td>
+                  <td class="text-dim">2025-10-02</td>
+                  <td class="text-dim">P. Garrido</td>
+                  <td><span class="pill green"><span class="dot"></span>Available</span></td>
+                </tr>
+                <tr class="clickable" data-target="doc-detail">
+                  <td><strong>Stress_Test_Report_2025_H1.pdf</strong><div class="mono text-faint">/stress-tests/2025</div></td>
+                  <td class="text-dim">2025-07-11</td>
+                  <td class="text-dim">A. Bermejo</td>
+                  <td><span class="pill green"><span class="dot"></span>Available</span></td>
+                </tr>
+                <tr class="clickable" data-target="doc-detail">
+                  <td><strong>Syndication_Dossier_Andalusia_Solar.pdf</strong><div class="mono text-faint">/syndicated-ops/2025</div></td>
+                  <td class="text-dim">2025-09-18</td>
+                  <td class="text-dim">J. Romero</td>
+                  <td><span class="pill green"><span class="dot"></span>Available</span></td>
+                </tr>
+                <tr class="clickable" data-target="doc-detail">
+                  <td><strong>Origination_Memo_Repsol_Q2.pdf</strong><div class="mono text-faint">/origination/2025</div></td>
+                  <td class="text-dim">2025-05-23</td>
+                  <td class="text-dim">J. Romero</td>
+                  <td><span class="pill green"><span class="dot"></span>Available</span></td>
+                </tr>
+                <tr class="clickable" data-target="doc-detail">
+                  <td><strong>Collateral_Agreement_Endesa_2025.pdf</strong><div class="mono text-faint">/collateral/2025</div></td>
+                  <td class="text-dim">2025-06-19</td>
+                  <td class="text-dim">L. Ferrer</td>
+                  <td><span class="pill green"><span class="dot"></span>Available</span></td>
+                </tr>
+                <tr class="clickable" data-target="doc-detail">
+                  <td><strong>ISDA_Contract_ACME_Industries_2025-09.pdf</strong><div class="mono text-faint">/contracts/isda/2025 · restricted view</div></td>
+                  <td class="text-dim">2025-09-12</td>
+                  <td class="text-dim">L. Ferrer</td>
+                  <td><span class="pill orange"><span class="dot"></span>Routed (restricted)</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- CDO VIEW -->
+        <div data-persona-view="cdo">
+          <div class="read-only-banner">Read-only · cross-domain document overview</div>
+          <div class="filter-bar">
+            <span class="small text-faint">Filters:</span>
+            <span class="filter-chip">All domains <span class="x">×</span></span>
+            <span class="filter-chip">Hard stops only <span class="x">×</span></span>
+            <input class="field-input" placeholder="Search by name, owner, domain…" style="flex:1;max-width:280px;">
+            <span class="small text-dim" style="margin-left:auto;"><strong>23</strong> hard stops across 6 domains</span>
+          </div>
+
+          <div class="card" style="padding:0;overflow:hidden;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Document</th>
+                  <th>Domain</th>
+                  <th>Steward</th>
+                  <th>Reason</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="clickable" data-target="doc-detail">
+                  <td><strong>ISDA_Contract_ACME_Industries_2025-09.pdf</strong></td>
+                  <td class="text-dim">Corporate Credit Risk</td>
+                  <td class="text-dim">M. Castaño</td>
+                  <td>14 PII entities</td>
+                  <td><span class="pill red"><span class="dot"></span>Blocked</span></td>
+                </tr>
+                <tr class="clickable" data-target="doc-detail">
+                  <td><strong>Legal_Opinion_Syndicated_Op_42891_v2.pdf</strong></td>
+                  <td class="text-dim">Corporate Credit Risk</td>
+                  <td class="text-dim">M. Castaño</td>
+                  <td>7 PII + bilateral confidentiality</td>
+                  <td><span class="pill red"><span class="dot"></span>Blocked</span></td>
+                </tr>
+                <tr class="clickable" data-target="doc-detail">
+                  <td><strong>Customer_Statements_Bulk_Q3.pdf</strong></td>
+                  <td class="text-dim">Retail Banking Compliance</td>
+                  <td class="text-dim">J. Vidal</td>
+                  <td>Mass PII exposure</td>
+                  <td><span class="pill red"><span class="dot"></span>Blocked</span></td>
+                </tr>
+                <tr class="clickable" data-target="doc-detail">
+                  <td><strong>FINREP_Submission_2024_Draft.pdf</strong></td>
+                  <td class="text-dim">Regulatory Reporting</td>
+                  <td class="text-dim">L. Ferrer</td>
+                  <td>Stale draft, version mismatch</td>
+                  <td><span class="pill red"><span class="dot"></span>Blocked</span></td>
+                </tr>
+                <tr class="clickable" data-target="doc-detail">
+                  <td><strong>Treasury_Position_Limits_2024.pdf</strong></td>
+                  <td class="text-dim">Treasury & Capital Markets</td>
+                  <td class="text-dim">A. Bermejo</td>
+                  <td>Traceability missing</td>
+                  <td><span class="pill red"><span class="dot"></span>Blocked</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="small text-faint mt-3" style="text-align:center;">Showing 5 of 23 hard-stopped documents across the group</div>
+        </div>
+      </section>
+
+      <!-- =================== P9 DOCUMENT DETAIL =================== -->
+      <section class="screen" id="screen-doc-detail">
+        <div class="doc-header">
+          <div class="doc-thumb">PDF</div>
+          <div>
+            <div class="doc-name">ISDA_Contract_ACME_Industries_2025-09.pdf</div>
+            <div class="mono text-faint">SharePoint · /sites/corporate-credit-risk/contracts/isda/2025</div>
+            <div class="doc-meta">
+              <span>Owner: <strong>Lucía Ferrer (Legal)</strong></span>
+              <span>Created: 2025-09-12</span>
+              <span>Modified: 2025-09-15</span>
+              <span>Size: 2.4 MB · 38 pages</span>
+              <span>Version: 1.2</span>
+            </div>
+            <div class="mt-3">
+              <span class="pill orange has-tip">
+                Contextual evaluation · use case: RAG · Syndicated Loan Origination
+                <div class="tip">Intrinsic-only score for this document would be Compliance <strong>3</strong> (Allowed on sovereign infra). The use case context elevated it to <strong>Excluded</strong> due to PII exposure thresholds set for external RAG consumption.</div>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="verdict">
+          <div class="verdict-cell">
+            <div class="verdict-label">Compliance</div>
+            <div class="verdict-value" style="color:var(--red);">5</div>
+            <div class="verdict-sub">Excluded</div>
+          </div>
+          <div class="verdict-cell">
+            <div class="verdict-label">Technical Fit</div>
+            <div class="verdict-value" style="color:var(--green);">1</div>
+            <div class="verdict-sub">AI-ready</div>
+          </div>
+          <div class="verdict-cell">
+            <div class="verdict-label">Knowledge Quality</div>
+            <div class="verdict-value" style="color:#a3e635;">2</div>
+            <div class="verdict-sub">Reliable</div>
+          </div>
+          <div class="verdict-cell">
+            <div class="verdict-label">CogniGate verdict</div>
+            <div class="verdict-value" style="color:var(--red);">HARD STOP</div>
+            <div class="verdict-sub">Cannot feed declared use case</div>
+          </div>
+        </div>
+
+        <!-- Applicability fingerprint - NEW -->
+        <div class="fingerprint">
+          <div class="fingerprint-head">
+            <div>
+              <div class="card-title">Applicability fingerprint</div>
+              <div class="card-subtitle">How the matrix applied to this document. Type detected: PDF · 9 dimensions activated</div>
+            </div>
+            <button class="btn btn-ghost btn-sm" data-target="applicability-matrix">Open matrix →</button>
+          </div>
+          <div class="fingerprint-grid">
+            <div class="fingerprint-cell crit-high">PII<br>High</div>
+            <div class="fingerprint-cell crit-high">IP<br>High</div>
+            <div class="fingerprint-cell crit-critical">Trace.<br>Critical</div>
+            <div class="fingerprint-cell crit-critical">Extract.<br>Critical</div>
+            <div class="fingerprint-cell crit-critical">Struct.<br>Critical</div>
+            <div class="fingerprint-cell crit-moderate">Text Q.<br>Moderate</div>
+            <div class="fingerprint-cell crit-moderate">Consist.<br>Moderate</div>
+            <div class="fingerprint-cell crit-high">Vers.<br>High</div>
+            <div class="fingerprint-cell crit-high">Recency<br>High</div>
+          </div>
+          <div class="small text-faint mt-3">Default criticality before context. The declared use case (RAG · Syndicated Loan Origination) escalated PII to a hard stop on the next layer.</div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Active hard stops</div>
+              <div class="card-subtitle">Vetoes triggered for the declared use case</div>
+            </div>
+          </div>
+          <div class="dim-box hard-stop">
+            <div class="dim-head">
+              <div class="dim-name">PII exposure veto</div>
+              <span class="score-chip score-hs">VETO</span>
+            </div>
+            <div class="dim-detail"><strong>14 unredacted PII entities</strong> detected: 3 corporate signatories with full names + national ID, signature blocks, witness identifiers, internal contact details. Threshold for declared use case: <strong>0 unredacted PII entities</strong> in any RAG accessible beyond the origination team. Frameworks: <strong>GDPR Art. 6 & 9 · EU AI Act Annex III</strong>.</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">9 dimensions evaluated</div>
+              <div class="card-subtitle">Each dimension shows its score, mechanism, observed signal, and explanation</div>
+            </div>
+          </div>
+
+          <div class="dim-box hard-stop">
+            <div class="dim-head">
+              <div><span class="dim-name">PII & Sensitivity</span><span class="dim-mech llm">LLM-as-judge</span><span style="margin-left:8px;color:var(--orange);font-size:11px;">Compliance</span></div>
+              <span class="score-chip score-hs">HARD STOP</span>
+            </div>
+            <div class="dim-detail">14 PII entities detected (national ID, full names, signature blocks of 3 corporate signatories). Threshold for declared use case: 0 unredacted PII entities. Hard stop triggered.</div>
+          </div>
+
+          <div class="dim-box">
+            <div class="dim-head">
+              <div><span class="dim-name">Intellectual Property</span><span class="dim-mech llm">LLM-as-judge</span><span style="margin-left:8px;color:var(--orange);font-size:11px;">Compliance</span></div>
+              <span class="score-chip score-3">3</span>
+            </div>
+            <div class="dim-detail">Standard ISDA Master Agreement bilateral confidentiality clause detected (sections 4.3, 11.7). No third-party IP transfer detected.</div>
+          </div>
+
+          <div class="dim-box">
+            <div class="dim-head">
+              <div><span class="dim-name">Traceability & Provenance</span><span class="dim-mech det">Deterministic</span><span style="margin-left:8px;color:var(--orange);font-size:11px;">Compliance</span></div>
+              <span class="score-chip score-1">1</span>
+            </div>
+            <div class="dim-detail">Author metadata complete (Lucía Ferrer, Legal Dept), digital signature valid, version chain intact, source SharePoint location preserved.</div>
+          </div>
+
+          <div class="dim-box">
+            <div class="dim-head">
+              <div><span class="dim-name">Extraction Accuracy</span><span class="dim-mech det">Deterministic</span><span style="margin-left:8px;color:var(--blue);font-size:11px;">Technical Fit</span></div>
+              <span class="score-chip score-1">1</span>
+            </div>
+            <div class="dim-detail">Native digital PDF, parsed cleanly with no OCR fallback needed. 100% of pages extracted. Tables and footnotes preserved.</div>
+          </div>
+
+          <div class="dim-box">
+            <div class="dim-head">
+              <div><span class="dim-name">Structural Integrity</span><span class="dim-mech det">Deterministic</span><span style="margin-left:8px;color:var(--blue);font-size:11px;">Technical Fit</span></div>
+              <span class="score-chip score-1">1</span>
+            </div>
+            <div class="dim-detail">38 pages, well-formed sections, table of contents present, internal cross-references resolve. Layout consistent with ISDA template v2002.</div>
+          </div>
+
+          <div class="dim-box">
+            <div class="dim-head">
+              <div><span class="dim-name">Text Quality & Coherence</span><span class="dim-mech llm">LLM-as-judge</span><span style="margin-left:8px;color:var(--blue);font-size:11px;">Technical Fit</span></div>
+              <span class="score-chip score-2">2</span>
+            </div>
+            <div class="dim-detail">Legal language is dense but internally consistent. No contradictions detected within the document. 2 minor typographic anomalies in annex C.</div>
+          </div>
+
+          <div class="dim-box">
+            <div class="dim-head">
+              <div><span class="dim-name">Content Consistency</span><span class="dim-mech llm">LLM-as-judge</span><span style="margin-left:8px;color:var(--yellow);font-size:11px;">Knowledge</span></div>
+              <span class="score-chip score-2">2</span>
+            </div>
+            <div class="dim-detail">No internal contradictions. Cross-checked against 4 related ISDA contracts in the corpus, no conflicting clauses detected.</div>
+          </div>
+
+          <div class="dim-box">
+            <div class="dim-head">
+              <div><span class="dim-name">Versioning & Authority</span><span class="dim-mech cal">Client-calibrated</span><span style="margin-left:8px;color:var(--yellow);font-size:11px;">Knowledge</span></div>
+              <span class="score-chip score-2">2</span>
+            </div>
+            <div class="dim-detail">Version 1.2, last modified 7 days ago. Owner: Legal Dept (verified active steward). Within María's 18-month freshness threshold.</div>
+          </div>
+
+          <div class="dim-box">
+            <div class="dim-head">
+              <div><span class="dim-name">Recency & Freshness</span><span class="dim-mech det">Deterministic</span><span style="margin-left:8px;color:var(--yellow);font-size:11px;">Knowledge</span></div>
+              <span class="score-chip score-1">1</span>
+            </div>
+            <div class="dim-detail">Created 27 days ago. Within recency threshold for credit risk operational documents.</div>
+          </div>
+        </div>
+
+        <!-- Metadata writeback - NEW -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Metadata writeback</div>
+              <div class="card-subtitle">What CogniGate has written back into the catalog for this document. Compatible with Collibra, Purview, OpenMetadata.</div>
+            </div>
+            <span class="pill green"><span class="dot"></span>Synced 2 min ago</span>
+          </div>
+          <div class="metadata-tabs">
+            <div class="metadata-tab active" data-tab="business">Business</div>
+            <div class="metadata-tab" data-tab="technical">Technical</div>
+            <div class="metadata-tab" data-tab="operational">Operational</div>
+          </div>
+          <div class="metadata-pane active" data-pane="business">
+            <div class="metadata-row"><div class="metadata-key">Sensitivity classification</div><div class="metadata-val"><span class="changed">Restricted</span> (was Confidential)</div></div>
+            <div class="metadata-row"><div class="metadata-key">Ownership</div><div class="metadata-val">Legal Department · Lucía Ferrer</div></div>
+            <div class="metadata-row"><div class="metadata-key">IP rights tags</div><div class="metadata-val">Bilateral confidential · ISDA Master 2002</div></div>
+            <div class="metadata-row"><div class="metadata-key">Topic classification</div><div class="metadata-val">Derivatives · OTC · Counterparty agreement</div></div>
+            <div class="metadata-row"><div class="metadata-key">Domain</div><div class="metadata-val">Corporate Credit Risk</div></div>
+            <div class="metadata-row"><div class="metadata-key">Cross-document consistency</div><div class="metadata-val">Consistent with 4 related ISDA contracts</div></div>
+          </div>
+          <div class="metadata-pane" data-pane="technical">
+            <div class="metadata-row"><div class="metadata-key">Format</div><div class="metadata-val">application/pdf · v1.7</div></div>
+            <div class="metadata-row"><div class="metadata-key">Format validity</div><div class="metadata-val">Valid · structurally complete</div></div>
+            <div class="metadata-row"><div class="metadata-key">Parse quality</div><div class="metadata-val">1.00 · native digital PDF</div></div>
+            <div class="metadata-row"><div class="metadata-key">Extraction quality</div><div class="metadata-val">1.00 · all pages, tables and footnotes</div></div>
+            <div class="metadata-row"><div class="metadata-key">Readability score</div><div class="metadata-val">0.78 · dense legal prose</div></div>
+            <div class="metadata-row"><div class="metadata-key">Coherence indicator</div><div class="metadata-val">0.92 · no internal contradictions</div></div>
+            <div class="metadata-row"><div class="metadata-key">Applicability flags</div><div class="metadata-val">PDF · 9 dimensions activated</div></div>
+          </div>
+          <div class="metadata-pane" data-pane="operational">
+            <div class="metadata-row"><div class="metadata-key">Source provenance</div><div class="metadata-val">SharePoint · /contracts/isda/2025</div></div>
+            <div class="metadata-row"><div class="metadata-key">Lineage</div><div class="metadata-val">Authored in Word, exported to PDF, signed via Adobe Sign</div></div>
+            <div class="metadata-row"><div class="metadata-key">Version state</div><div class="metadata-val">v1.2 · current · 2 prior versions retained</div></div>
+            <div class="metadata-row"><div class="metadata-key">Authority status</div><div class="metadata-val">Authoritative for ACME Industries counterparty</div></div>
+            <div class="metadata-row"><div class="metadata-key">Recency score</div><div class="metadata-val">0.96 · 27 days old</div></div>
+            <div class="metadata-row"><div class="metadata-key">Eligibility verdict</div><div class="metadata-val"><span class="changed">HARD STOP</span> · routed view available for origination team only</div></div>
+            <div class="metadata-row"><div class="metadata-key">Last evaluation</div><div class="metadata-val">Run #47 · today 10:46</div></div>
+          </div>
+        </div>
+
+        <div class="row mt-4" style="justify-content:flex-end;">
+          <button class="btn btn-ghost" data-target="documents">← Back to documents</button>
+          <button class="btn btn-lg" data-target="rec-doc">View recommendations →</button>
+        </div>
+      </section>
+
+      <!-- =================== P10 DOCUMENT-LEVEL RECOMMENDATIONS =================== -->
+      <section class="screen" id="screen-rec-doc">
+        <div class="read-only-banner" data-persona-view="consumer">Read-only view · Only the steward can approve or reject recommendations</div>
+        <div class="read-only-banner" data-persona-view="cdo">Read-only view · Recommendations and remediations are owned by the steward</div>
+
+        <div class="banner info">
+          <div class="banner-content">
+            <div class="banner-title">ISDA_Contract_ACME_Industries_2025-09.pdf · 3 recommendations</div>
+            <div class="banner-text">Ordered by expected impact on the consolidated CogniGate score for the declared use case.</div>
+          </div>
+        </div>
+
+        <div class="rec">
+          <div class="rec-head">
+            <div>
+              <div class="rec-title">1 · Redact PII before AI ingestion</div>
+              <div class="small text-dim mt-2">Automated redaction of 14 detected entities (national ID, full names, signature blocks). Original document untouched in source repository, a redacted derivative is generated and used downstream.</div>
+            </div>
+            <span class="pill orange">Automated · low-risk</span>
+          </div>
+          <div class="rec-impact"><strong>Expected impact:</strong> Hard stop cleared. Compliance score 5 → <strong>2</strong>. Document becomes usable for the declared use case.</div>
+          <div class="rec-actions">
+            <button class="btn btn-sm">Approve</button>
+            <button class="btn btn-sm btn-ghost">Defer</button>
+            <button class="btn btn-sm btn-ghost">Reject</button>
+          </div>
+        </div>
+
+        <div class="rec approved">
+          <div class="rec-head">
+            <div>
+              <div class="rec-title">2 · Isolate to restricted RAG instance <span class="pill green" style="margin-left:8px;"><span class="dot"></span>Approved by María · just now</span></div>
+              <div class="small text-dim mt-2">Route this document only to the origination-only retrieval pipeline. The document remains usable for the team that originated it, but is excluded from any broader RAG consumer.</div>
+            </div>
+            <span class="pill orange">Routing · no content change</span>
+          </div>
+          <div class="rec-impact"><strong>Expected impact:</strong> Hard stop respected by isolating the consumer scope. Document usable for declared use case <strong>without modification</strong>.</div>
+          <div class="rec-actions">
+            <button class="btn btn-sm btn-ghost">Undo approval</button>
+            <button class="btn btn-sm btn-ghost read-only-allowed" data-target="runtime">View enforcement →</button>
+          </div>
+        </div>
+
+        <div class="rec">
+          <div class="rec-head">
+            <div>
+              <div class="rec-title">3 · Request clean source from Legal</div>
+              <div class="small text-dim mt-2">Open a ticket to Lucía Ferrer requesting a redacted version of the contract from the source authoring tool. Highest quality outcome but requires human turnaround.</div>
+            </div>
+            <span class="pill yellow">Manual · high-quality</span>
+          </div>
+          <div class="rec-impact"><strong>Expected impact:</strong> Compliance score 5 → <strong>1</strong>. Cleanest possible result. Estimated turnaround: 2-3 business days.</div>
+          <div class="rec-actions">
+            <button class="btn btn-sm">Open ticket</button>
+            <button class="btn btn-sm btn-ghost">Defer</button>
+          </div>
+        </div>
+
+        <div class="card mt-4">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Audit trail</div>
+              <div class="card-subtitle">Every recommendation decision is logged for compliance review</div>
+            </div>
+          </div>
+          <div class="log-row head">
+            <div>Timestamp</div><div>Action</div><div>Actor</div><div>Detail</div>
+          </div>
+          <div class="log-row">
+            <div class="mono">10:48:23</div>
+            <div>Recommendation approved</div>
+            <div>M. Castaño</div>
+            <div class="text-dim">Option 2 · Isolate to restricted RAG instance</div>
+          </div>
+          <div class="log-row">
+            <div class="mono">10:47:51</div>
+            <div>Recommendations generated</div>
+            <div>Steward Copilot</div>
+            <div class="text-dim">3 options proposed for hard stop resolution</div>
+          </div>
+          <div class="log-row">
+            <div class="mono">10:46:14</div>
+            <div>Hard stop triggered</div>
+            <div>Compliance Engine</div>
+            <div class="text-dim">PII exposure veto · 14 entities</div>
+          </div>
+        </div>
+
+        <div style="background:var(--bg-elev);border:1px dashed var(--orange-border);border-radius:8px;padding:14px 18px;margin-top:16px;">
+          <div class="small" style="color:var(--orange);font-weight:700;">SAFETY PRINCIPLE</div>
+          <div class="small text-dim mt-2">Content is never modified without human approval. CogniGate proposes, the data steward disposes. Auto-remediation is limited to low-risk metadata operations and is disabled by default.</div>
+        </div>
+      </section>
+
+      <!-- =================== P11 KNOWLEDGE-LEVEL RECOMMENDATIONS =================== -->
+      <section class="screen" id="screen-rec-knowledge">
+        <div class="read-only-banner" data-persona-view="cdo">Read-only view · Knowledge-level remediation is owned by the steward</div>
+
+        <div class="banner info">
+          <div class="banner-content">
+            <div class="banner-title">6 systemic patterns detected across the corpus</div>
+            <div class="banner-text">These are weaknesses that appear across multiple documents, revealing knowledge-wide issues that per-document fixes alone cannot solve.</div>
+          </div>
+        </div>
+
+        <div class="rec">
+          <div class="rec-head">
+            <div>
+              <div class="rec-title">1 · Metadata drift</div>
+              <div class="small text-dim mt-2">The <span class="mono">owner</span> field is empty in <strong>89 documents</strong> across the corpus. 14 of these documents are blocked from committee use cases due to traceability requirements.</div>
+            </div>
+            <span class="pill red">High impact</span>
+          </div>
+          <div class="rec-impact"><strong>Recommended action:</strong> Bulk enrichment via SharePoint owner inheritance + manual assignment for orphans. Expected: 14 traceability hard stops cleared.</div>
+          <div class="rec-actions">
+            <button class="btn btn-sm">Run bulk enrichment</button>
+            <button class="btn btn-sm btn-ghost">View affected documents</button>
+          </div>
+        </div>
+
+        <div class="rec">
+          <div class="rec-head">
+            <div>
+              <div class="rec-title">2 · Duplicate content</div>
+              <div class="small text-dim mt-2"><strong>47 pairs</strong> of documents detected with &gt;85% content overlap. Mostly stress test reports re-saved with different filenames after committee feedback rounds.</div>
+            </div>
+            <span class="pill yellow">Medium impact</span>
+          </div>
+          <div class="rec-impact"><strong>Recommended action:</strong> Deduplicate or consolidate. Reduces noise and contradictions in RAG retrieval. Estimated noise reduction: ~12%.</div>
+          <div class="rec-actions">
+            <button class="btn btn-sm btn-ghost">Review duplicate pairs</button>
+          </div>
+        </div>
+
+        <div class="rec">
+          <div class="rec-head">
+            <div>
+              <div class="rec-title">3 · Inconsistent information</div>
+              <div class="small text-dim mt-2"><strong>8 contradictions</strong> detected between versions of internal concentration policies. Two contradictions involve thresholds for sectoral exposure that have shifted between v3.0 and v3.2.</div>
+            </div>
+            <span class="pill red">High impact</span>
+          </div>
+          <div class="rec-impact"><strong>Recommended action:</strong> Reconcile versions, nominate v3.2 as single source of truth, archive prior versions. Highest risk for incorrect RAG answers to committee questions.</div>
+          <div class="rec-actions">
+            <button class="btn btn-sm btn-ghost">Review conflicts</button>
+          </div>
+        </div>
+
+        <div class="rec">
+          <div class="rec-head">
+            <div>
+              <div class="rec-title">4 · Coverage gaps</div>
+              <div class="small text-dim mt-2">For the declared use case (RAG · Syndicated Loan Origination), the corpus lacks documentation on <strong>international syndicated operations post-2024</strong>. Only domestic operations are well represented.</div>
+            </div>
+            <span class="pill yellow">Medium impact</span>
+          </div>
+          <div class="rec-impact"><strong>Recommended action:</strong> Identify and ingest the international operations folder (currently outside the SharePoint scope of this domain).</div>
+          <div class="rec-actions">
+            <button class="btn btn-sm btn-ghost">View gap detail</button>
+          </div>
+        </div>
+
+        <div class="rec">
+          <div class="rec-head">
+            <div>
+              <div class="rec-title">5 · Format heterogeneity</div>
+              <div class="small text-dim mt-2"><strong>3 distinct templates</strong> for risk reports coexist: legacy v1 (2019), updated v2 (2022), and new v3 (2024). Extraction accuracy is consistently lower on v1 due to non-standard table structures.</div>
+            </div>
+            <span class="pill yellow">Medium impact</span>
+          </div>
+          <div class="rec-impact"><strong>Recommended action:</strong> Standardize on v3 template for new documents. Migration of historical v1 documents is optional and costly.</div>
+          <div class="rec-actions">
+            <button class="btn btn-sm btn-ghost">View template breakdown</button>
+          </div>
+        </div>
+
+        <div class="rec">
+          <div class="rec-head">
+            <div>
+              <div class="rec-title">6 · Stewardship gaps</div>
+              <div class="small text-dim mt-2"><strong>12 documents</strong> have no assignable owner across any active data steward in this domain. They are currently in a no-man's-land, visible but unmanaged.</div>
+            </div>
+            <span class="pill orange">Low impact</span>
+          </div>
+          <div class="rec-impact"><strong>Recommended action:</strong> Flag for stewardship assignment in the next governance committee. Suggested assignee for the majority: J. Romero (Origination team).</div>
+          <div class="rec-actions">
+            <button class="btn btn-sm btn-ghost">Open assignment list</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================== P12 RUNTIME GATES =================== -->
+      <section class="screen" id="screen-runtime">
+        <!-- STEWARD VIEW -->
+        <div data-persona-view="steward">
+          <div class="banner info">
+            <div class="banner-content">
+              <div class="banner-title">Runtime gates · enforcement at the point of AI consumption</div>
+              <div class="banner-text">Once a document has a verdict, runtime gates enforce it on the AI systems that consume it: RAG allow/deny, assistant routing, training exclusion, audit logging.</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Connected consumers</div>
+                <div class="card-subtitle">AI systems that subscribe to CogniGate verdicts for this domain</div>
+              </div>
+            </div>
+
+            <div class="dim-box" style="border-color: var(--orange-border);">
+              <div class="dim-head">
+                <div>
+                  <span class="dim-name">RAG · Syndicated Loan Origination</span>
+                  <span class="dim-mech" style="color:var(--green);background:rgba(74,222,128,0.1);">Azure OpenAI</span>
+                </div>
+                <span class="pill green"><span class="dot"></span>Enforcing</span>
+              </div>
+              <div class="dim-detail">Retrieval pipeline used by origination analysts for syndicated operations. Allow rule: documents with Compliance ≤ 3 AND no active hard stops for this use case.</div>
+              <div class="grid-3 mt-3">
+                <div><div class="field-label">Allowed</div><div style="font-size:18px;font-weight:700;color:var(--green);">315</div></div>
+                <div><div class="field-label">Blocked</div><div style="font-size:18px;font-weight:700;color:var(--red);">23</div></div>
+                <div><div class="field-label">Routed (restricted)</div><div style="font-size:18px;font-weight:700;color:var(--orange);">4</div></div>
+              </div>
+            </div>
+
+            <div class="dim-box">
+              <div class="dim-head">
+                <div>
+                  <span class="dim-name">Risk Committee Assistant</span>
+                  <span class="dim-mech" style="color:var(--green);background:rgba(74,222,128,0.1);">Azure OpenAI</span>
+                </div>
+                <span class="pill green"><span class="dot"></span>Enforcing</span>
+              </div>
+              <div class="dim-detail">Conversational assistant for the weekly risk committee. Stricter rule: Compliance ≤ 2 AND traceability score = 1.</div>
+              <div class="grid-3 mt-3">
+                <div><div class="field-label">Allowed</div><div style="font-size:18px;font-weight:700;color:var(--green);">198</div></div>
+                <div><div class="field-label">Blocked</div><div style="font-size:18px;font-weight:700;color:var(--red);">144</div></div>
+                <div><div class="field-label">Routed (restricted)</div><div style="font-size:18px;font-weight:700;">0</div></div>
+              </div>
+            </div>
+
+            <div class="dim-box">
+              <div class="dim-head">
+                <div>
+                  <span class="dim-name">Training Pipeline · Risk LLM Fine-tune</span>
+                  <span class="dim-mech" style="color:var(--blue);background:rgba(96,165,250,0.1);">Azure ML</span>
+                </div>
+                <span class="pill yellow"><span class="dot"></span>Read-only audit</span>
+              </div>
+              <div class="dim-detail">Future fine-tuning corpus for a domain-specific risk model. Currently auditing eligibility, not yet training. Exclusion rule: any document with PII detected, regardless of redaction status.</div>
+              <div class="grid-3 mt-3">
+                <div><div class="field-label">Eligible</div><div style="font-size:18px;font-weight:700;color:var(--green);">287</div></div>
+                <div><div class="field-label">Excluded</div><div style="font-size:18px;font-weight:700;color:var(--red);">55</div></div>
+                <div><div class="field-label">Routed</div><div style="font-size:18px;font-weight:700;">—</div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Audit log · last decisions</div>
+                <div class="card-subtitle">Real-time enforcement events across all consumers</div>
+              </div>
+              <span class="pill orange"><span class="dot"></span>Live</span>
+            </div>
+            <div class="log-row head">
+              <div>Timestamp</div><div>Document</div><div>Decision</div><div>Reason</div>
+            </div>
+            <div class="log-row" style="background:rgba(255,121,0,0.05);border-left:2px solid var(--orange);padding-left:8px;">
+              <div class="mono">10:48:24</div>
+              <div><strong>ISDA_Contract_ACME_Industries_2025-09.pdf</strong></div>
+              <div><span class="pill orange">Routed</span></div>
+              <div class="text-dim">Routed to RAG · Syndicated Loan Origination (restricted). Approved by María Castaño at 10:48:23.</div>
+            </div>
+            <div class="log-row">
+              <div class="mono">10:48:11</div>
+              <div>Origination_Memo_Repsol_Q2.pdf</div>
+              <div><span class="pill green">Allowed</span></div>
+              <div class="text-dim">RAG · Syndicated Loan Origination · Compliance 2 · within threshold</div>
+            </div>
+            <div class="log-row">
+              <div class="mono">10:48:06</div>
+              <div>Stress_Test_Report_2025_H1.pdf</div>
+              <div><span class="pill green">Allowed</span></div>
+              <div class="text-dim">RAG · Syndicated Loan Origination · Compliance 2 · within threshold</div>
+            </div>
+            <div class="log-row">
+              <div class="mono">10:47:58</div>
+              <div>Risk_Memo_Anonymous_Draft.pdf</div>
+              <div><span class="pill red">Blocked</span></div>
+              <div class="text-dim">Risk Committee Assistant · traceability hard stop</div>
+            </div>
+            <div class="log-row">
+              <div class="mono">10:47:42</div>
+              <div>Risk_Concentration_Policy_v3.2.pdf</div>
+              <div><span class="pill green">Allowed</span></div>
+              <div class="text-dim">Risk Committee Assistant · Compliance 1 · authoritative</div>
+            </div>
+            <div class="log-row">
+              <div class="mono">10:47:31</div>
+              <div>Legal_Opinion_Syndicated_Op_42891_v2.pdf</div>
+              <div><span class="pill red">Blocked</span></div>
+              <div class="text-dim">RAG · Syndicated Loan Origination · PII hard stop</div>
+            </div>
+            <div class="log-row">
+              <div class="mono">10:47:14</div>
+              <div>ISDA_Contract_Telefonica_Holdings_2024-12.pdf</div>
+              <div><span class="pill green">Allowed</span></div>
+              <div class="text-dim">RAG · Syndicated Loan Origination · Compliance 2 · within threshold</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CONSUMER VIEW -->
+        <div data-persona-view="consumer">
+          <div class="banner info">
+            <div class="banner-content">
+              <div class="banner-title">Your queries · what the runtime gate decided on your behalf</div>
+              <div class="banner-text">When you query RAG or the assistant, CogniGate checks each retrieved document against your declared use case. This log explains why some queries return less than expected.</div>
+            </div>
+          </div>
+
+          <div class="grid-3 mb-4">
+            <div class="kpi">
+              <div class="kpi-label">Queries this week</div>
+              <div class="kpi-value">128</div>
+              <div class="kpi-delta">+22 vs last week</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">Allowed</div>
+              <div class="kpi-value" style="color:var(--green);">112</div>
+              <div class="kpi-delta">87.5% allow rate</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">Blocked / routed</div>
+              <div class="kpi-value" style="color:var(--orange);">16</div>
+              <div class="kpi-delta">12 PII · 3 traceability · 1 stale</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Recent queries</div>
+                <div class="card-subtitle">Each query decomposed into the runtime decisions that produced your final answer</div>
+              </div>
+            </div>
+
+            <div class="query-row">
+              <div class="query-text">"What are the concentration limits for energy sector exposures above 200M EUR?"</div>
+              <div class="query-meta">
+                <span class="pill green"><span class="dot"></span>Allowed</span>
+                <span>Today 10:48</span>
+                <span>4 documents retrieved</span>
+                <span>Risk_Concentration_Policy_v3.2.pdf, Stress_Test_Report_2025_H1.pdf, +2</span>
+              </div>
+            </div>
+
+            <div class="query-row">
+              <div class="query-text">"Show me the latest ISDA contract terms with ACME Industries"</div>
+              <div class="query-meta">
+                <span class="pill orange"><span class="dot"></span>Routed (restricted)</span>
+                <span>Today 10:42</span>
+                <span>1 document, redacted view</span>
+                <span>ISDA_Contract_ACME_Industries_2025-09.pdf · PII redaction applied</span>
+              </div>
+            </div>
+
+            <div class="query-row">
+              <div class="query-text">"Pull stress test outcomes for Q3 2025 syndicated operations"</div>
+              <div class="query-meta">
+                <span class="pill green"><span class="dot"></span>Allowed</span>
+                <span>Today 09:15</span>
+                <span>2 documents retrieved</span>
+              </div>
+            </div>
+
+            <div class="query-row">
+              <div class="query-text">"Surface the risk memo for the Repsol origination from May"</div>
+              <div class="query-meta">
+                <span class="pill red"><span class="dot"></span>Blocked</span>
+                <span>Yesterday 17:22</span>
+                <span>0 documents retrieved</span>
+                <span>Risk_Memo_Anonymous_Draft.pdf · traceability hard stop · steward action pending</span>
+              </div>
+            </div>
+
+            <div class="query-row">
+              <div class="query-text">"Bring the legal opinion on the Andalusia solar syndication"</div>
+              <div class="query-meta">
+                <span class="pill green"><span class="dot"></span>Allowed</span>
+                <span>Yesterday 14:08</span>
+                <span>1 document retrieved</span>
+              </div>
+            </div>
+
+            <div class="query-row">
+              <div class="query-text">"Compare ISDA terms across all 2024-2025 corporate counterparties"</div>
+              <div class="query-meta">
+                <span class="pill orange"><span class="dot"></span>Partial · 3 of 5 retrieved</span>
+                <span>Yesterday 11:30</span>
+                <span>2 documents redacted, none blocked</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CDO VIEW (read-only mirror of steward) -->
+        <div data-persona-view="cdo">
+          <div class="read-only-banner">Read-only view · Cross-domain runtime enforcement</div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Runtime activity by domain</div>
+                <div class="card-subtitle">Last 24h enforcement decisions across the group</div>
+              </div>
+            </div>
+            <table>
+              <thead>
+                <tr><th>Domain</th><th>Consumers</th><th>Allowed</th><th>Blocked</th><th>Routed</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>Corporate Credit Risk</strong></td><td class="text-dim">3</td><td>1,287</td><td><span style="color:var(--red);">144</span></td><td><span style="color:var(--orange);">12</span></td></tr>
+                <tr><td><strong>Retail Banking Compliance</strong></td><td class="text-dim">5</td><td>4,206</td><td><span style="color:var(--red);">312</span></td><td><span style="color:var(--orange);">88</span></td></tr>
+                <tr><td><strong>Treasury & Capital Markets</strong></td><td class="text-dim">2</td><td>892</td><td><span style="color:var(--red);">47</span></td><td><span style="color:var(--orange);">18</span></td></tr>
+                <tr><td><strong>Internal Audit</strong></td><td class="text-dim">1</td><td>156</td><td><span style="color:var(--red);">12</span></td><td><span style="color:var(--orange);">3</span></td></tr>
+                <tr><td><strong>Regulatory Reporting</strong></td><td class="text-dim">2</td><td>738</td><td><span style="color:var(--red);">98</span></td><td><span style="color:var(--orange);">22</span></td></tr>
+                <tr><td><strong>Trade Finance</strong></td><td class="text-dim">2</td><td>421</td><td><span style="color:var(--red);">28</span></td><td><span style="color:var(--orange);">9</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Group audit log · last 24h</div>
+                <div class="card-subtitle">Sample of cross-domain enforcement events</div>
+              </div>
+              <span class="pill orange"><span class="dot"></span>Live</span>
+            </div>
+            <div class="log-row head">
+              <div>Timestamp</div><div>Document · Domain</div><div>Decision</div><div>Reason</div>
+            </div>
+            <div class="log-row">
+              <div class="mono">10:48:24</div>
+              <div>ISDA_Contract_ACME · Corporate Credit Risk</div>
+              <div><span class="pill orange">Routed</span></div>
+              <div class="text-dim">Approved by steward · restricted RAG</div>
+            </div>
+            <div class="log-row">
+              <div class="mono">10:35:12</div>
+              <div>Customer_Statements · Retail Banking</div>
+              <div><span class="pill red">Blocked</span></div>
+              <div class="text-dim">Mass PII exposure veto</div>
+            </div>
+            <div class="log-row">
+              <div class="mono">10:22:48</div>
+              <div>Treasury_Position_Limits · Treasury</div>
+              <div><span class="pill red">Blocked</span></div>
+              <div class="text-dim">Traceability hard stop</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================== PLACEHOLDERS =================== -->
+      <section class="screen" id="screen-dash-tech">
+        <div class="placeholder-block">
+          <h2>Technical Fit Dashboard</h2>
+          <p>This dashboard exists in the platform with the same drill-down structure as the Compliance one: distribution histogram, three sub-dimensions (Extraction Accuracy, Structural Integrity, Text Quality & Coherence), and a per-stage breakdown of where the technical issues sit in the pipeline.</p>
+          <p class="mt-3 text-faint">Not navigated in this prototype.</p>
+        </div>
+      </section>
+
+      <section class="screen" id="screen-dash-knowledge">
+        <div class="placeholder-block">
+          <h2>Knowledge Quality Dashboard</h2>
+          <p>This dashboard exists in the platform with the same drill-down structure as the Compliance one: distribution histogram, three sub-dimensions (Content Consistency, Versioning & Authority, Recency & Freshness), and patterns of knowledge decay over time.</p>
+          <p class="mt-3 text-faint">Not navigated in this prototype.</p>
+        </div>
+      </section>
+
+      <section class="screen" id="screen-regulatory">
+        <div class="placeholder-block">
+          <h2>Regulatory Context</h2>
+          <p>Visualization of the regulatory mapping from the Reference Architecture: which frameworks apply by industry and country, which dimensions each framework activates, and the layered structure of EU baseline + national overlay + company-internal policies.</p>
+          <p class="mt-3 text-faint">Not navigated in this prototype.</p>
+        </div>
+      </section>
+
+      <section class="screen" id="screen-settings">
+        <div class="placeholder-block">
+          <h2>Settings</h2>
+          <p>Tenant configuration, user management, API tokens, integration settings, audit retention policies, infrastructure deployment parameters (the platform is designed for deployment in the client's Azure tenant via Infrastructure-as-Code).</p>
+          <p class="mt-3 text-faint">Not navigated in this prototype.</p>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ============================ COPILOT ============================ -->
+  <aside class="copilot">
+    <div class="copilot-header">
+      <div class="copilot-avatar" id="copilot-avatar">M</div>
+      <div>
+        <div class="copilot-title" id="copilot-title">Steward Copilot</div>
+        <div class="copilot-sub" id="copilot-sub">María's AI assistant</div>
+      </div>
+    </div>
+    <div class="copilot-body" id="copilot-body">
+      <!-- copilot messages injected by JS -->
+    </div>
+    <div class="copilot-input">
+      <input type="text" placeholder="Ask the copilot…">
+    </div>
+  </aside>
+</div>
+
+<script>
+  // ====== Personas ======
+  const PERSONA_PROFILES = {
+    steward: {
+      brand: 'MERIDIAN BANK',
+      domain: 'María Castaño · Corporate Credit Risk',
+      copilotAvatar: 'M',
+      copilotTitle: 'Steward Copilot',
+      copilotSub: "María's AI assistant"
+    },
+    consumer: {
+      brand: 'MERIDIAN BANK',
+      domain: 'Diego Morales · Origination Analyst',
+      copilotAvatar: 'D',
+      copilotTitle: 'Consumer Copilot',
+      copilotSub: "Diego's AI assistant"
+    },
+    cdo: {
+      brand: 'MERIDIAN BANK',
+      domain: 'Helena Vance · Chief Data Officer',
+      copilotAvatar: 'H',
+      copilotTitle: 'Group Copilot',
+      copilotSub: "Helena's AI assistant"
+    }
+  };
+
+  let currentPersona = 'steward';
+
+  // ====== Navigation ======
+  const screens = {
+    'overview':              { title: 'Overview',                       crumb: 'Home' },
+    'agent':                 { title: 'Data Steward Agent',             crumb: 'Configuration' },
+    'sources':               { title: 'Sources & Connectors',           crumb: 'Configuration' },
+    'applicability-matrix':  { title: 'Applicability Matrix',           crumb: 'Configuration' },
+    'evaluations':           { title: 'New Evaluation',                 crumb: 'Evaluations' },
+    'eval-running':          { title: 'Evaluation in progress',         crumb: 'Evaluations' },
+    'dash-consolidated':     { title: 'Consolidated Dashboard',         crumb: 'Dashboards' },
+    'dash-compliance':       { title: 'Compliance Dashboard',           crumb: 'Dashboards' },
+    'dash-tech':             { title: 'Technical Fit Dashboard',        crumb: 'Dashboards' },
+    'dash-knowledge':        { title: 'Knowledge Quality Dashboard',    crumb: 'Dashboards' },
+    'documents':             { title: 'Documents',                      crumb: 'Browser' },
+    'doc-detail':            { title: 'Document Detail',                crumb: 'Documents' },
+    'rec-doc':               { title: 'Document-level Recommendations', crumb: 'Recommendations' },
+    'rec-knowledge':         { title: 'Knowledge-level Recommendations',crumb: 'Recommendations' },
+    'runtime':               { title: 'Runtime Gates',                  crumb: 'Outputs' },
+    'regulatory':            { title: 'Regulatory Context',             crumb: 'Configuration' },
+    'settings':              { title: 'Settings',                       crumb: 'Configuration' }
+  };
+
+  const screenAccess = {
+    'overview':              ['steward', 'consumer', 'cdo'],
+    'agent':                 ['steward', 'cdo'],
+    'sources':               ['steward'],
+    'applicability-matrix':  ['steward', 'cdo'],
+    'evaluations':           ['steward'],
+    'eval-running':          ['steward'],
+    'dash-consolidated':     ['steward', 'consumer', 'cdo'],
+    'dash-compliance':       ['steward', 'consumer', 'cdo'],
+    'dash-tech':             ['steward', 'cdo'],
+    'dash-knowledge':        ['steward', 'cdo'],
+    'documents':             ['steward', 'consumer', 'cdo'],
+    'doc-detail':            ['steward', 'consumer', 'cdo'],
+    'rec-doc':               ['steward', 'consumer', 'cdo'],
+    'rec-knowledge':         ['steward', 'cdo'],
+    'runtime':               ['steward', 'consumer', 'cdo'],
+    'regulatory':            ['steward', 'cdo'],
+    'settings':              ['steward']
+  };
+
+  // Screens with read-only behavior for some personas
+  const readOnlyForPersonas = {
+    'agent':              ['cdo'],
+    'applicability-matrix': ['steward', 'cdo'], // matrix is reference, not editable
+    'dash-consolidated':  ['cdo'],
+    'documents':          ['cdo'],
+    'rec-doc':            ['consumer', 'cdo'],
+    'rec-knowledge':      ['cdo'],
+    'runtime':            ['cdo']
+  };
+
+  // Default landing screen per persona
+  const defaultScreenPerPersona = {
+    steward: 'overview',
+    consumer: 'overview',
+    cdo: 'overview'
+  };
+
+  // Copilot messages per screen and persona
+  const copilotMessages = {
+    'overview': {
+      steward: [
+        { meta: 'Suggestion', highlight: true, text: "Good morning, María. Your evaluation is 31 days old. Three of the four new hard stops are recent ISDA contracts with personal data of signatories. Want to launch a fresh evaluation before tomorrow's committee?", actions: ['Run evaluation now'] },
+        { meta: 'Note', text: "Consolidated score dropped 0.2 points. The main contributor is the Compliance engine." }
+      ],
+      consumer: [
+        { meta: 'Heads up', highlight: true, text: "147 documents are available for your declared use case. 23 are currently blocked, the steward is working on clearing them." },
+        { meta: 'Tip', text: "If a query returns less than expected, check the Runtime Gates view to see why specific documents were blocked or routed." }
+      ],
+      cdo: [
+        { meta: 'Group view', highlight: true, text: "6 domains under governance, 23 active hard stops. Retail Banking Compliance has the highest concentration with 7 hard stops, mostly mass PII exposure." },
+        { meta: 'Trend', text: "Group score dropped 0.1 vs last quarter. The main driver is Regulatory Reporting domain (3.8 → 3.9)." }
+      ]
+    },
+    'agent': {
+      steward: [
+        { meta: 'Heads up', highlight: true, text: "Your configuration hasn't been touched in 12 days. Based on last evaluation results, I propose raising Versioning & Authority weight to 0.85. Want to review?" }
+      ],
+      cdo: [
+        { meta: 'Read-only', text: "You are viewing the steward agent configuration in read-only mode. Editing belongs to the domain steward." }
+      ]
+    },
+    'sources': {
+      steward: [
+        { meta: 'Status', text: "SharePoint synced 4 hours ago. 8 new documents detected since the last evaluation: 3 ISDA contracts, 2 legal opinions, 3 risk reports." }
+      ]
+    },
+    'applicability-matrix': {
+      steward: [
+        { meta: 'Reference', highlight: true, text: "This matrix is the floor of every evaluation. Each document's applicability fingerprint is derived from this table at ingestion time." }
+      ],
+      cdo: [
+        { meta: 'Group note', text: "Group baseline applies to all 6 domains. Domain-specific calibrations override individual cells when justified by sector regulation." }
+      ]
+    },
+    'evaluations': {
+      steward: [
+        { meta: 'Tip', text: "You selected a use case, so both phases will run: intrinsic and contextual. Without a use case only the intrinsic phase would run, which is also a valid first-class mode." }
+      ]
+    },
+    'eval-running': {
+      steward: [
+        { meta: 'Live', highlight: true, text: "Pipeline running. Step 1 (intrinsic) finished. Step 2 (contextual) is applying the hard stops of your use case to the 342 documents." }
+      ]
+    },
+    'dash-consolidated': {
+      steward: [
+        { meta: 'Critical', highlight: true, text: "Hard stops grew from 2 to 4 vs last month. Three of the four are recent ISDA contracts with personal data of corporate signatories. Want me to open the group?", actions: ['Show flagged group'] },
+        { meta: 'Pattern', text: "Compliance deterioration concentrates on documents created after February 15th. Coincides with the new legal team onboarding." }
+      ],
+      consumer: [
+        { meta: 'Filtered', highlight: true, text: "Your filtered eligibility score is 3.6, higher than the corpus average because blocked documents are excluded from your view." }
+      ],
+      cdo: [
+        { meta: 'Group', highlight: true, text: "Group consolidated score is 3.2, down 0.1 vs last quarter. The main contributor is Retail Banking Compliance with 7 of the 23 group-wide hard stops." }
+      ]
+    },
+    'dash-compliance': {
+      steward: [
+        { meta: 'Insight', highlight: true, text: "The framework activating most issues is GDPR (23 documents), followed by AI Act on its 4 hard stops. No active hard stops for DORA or Solvency II this month." }
+      ],
+      consumer: [
+        { meta: 'View', text: "Compliance dashboard filtered to documents available to your use case. Hard stops affecting your eligible subset are listed above." }
+      ],
+      cdo: [
+        { meta: 'Group', text: "Compliance score is the most volatile of the three engines across the group. GDPR activations dominate the issue count." }
+      ]
+    },
+    'documents': {
+      steward: [
+        { meta: 'Filter active', text: "Showing the 23 documents with Compliance ≤ 2. The 4 with hard stops are at the top of the list." }
+      ],
+      consumer: [
+        { meta: 'Filtered', text: "Catalog filtered to the 147 documents you can query for your use case. Blocked documents are not shown." }
+      ],
+      cdo: [
+        { meta: 'Group view', text: "Showing all 23 hard-stopped documents across the 6 governed domains. Click on any row to inspect." }
+      ]
+    },
+    'doc-detail': {
+      steward: [
+        { meta: 'Verdict', highlight: true, text: "This ISDA contract triggered a hard stop for PII exposure. Without use case context its score would be Compliance 3 (Allowed on sovereign infra). The use case you declared elevated it to Excluded." },
+        { meta: 'Suggestion', text: "I have three remediations proposed. The fastest, automatic PII redaction, would clear the hard stop in 2 minutes." }
+      ],
+      consumer: [
+        { meta: 'Routed', text: "This document is available to you in restricted mode (PII redacted). The steward approved this routing for your origination team." }
+      ],
+      cdo: [
+        { meta: 'Read-only', text: "Viewing document detail in cross-domain audit mode. Steward owns remediation decisions." }
+      ]
+    },
+    'rec-doc': {
+      steward: [
+        { meta: 'Ready to act', highlight: true, text: "Three recommendations for this document, ordered by score impact. Option 2, isolate to a restricted RAG instance, is the most conservative." }
+      ],
+      consumer: [
+        { meta: 'Read-only', text: "You can review the recommendations the steward is considering. Approval rights belong to the steward." }
+      ],
+      cdo: [
+        { meta: 'Read-only', text: "Audit view of recommendations. The steward owns the decision to apply, defer or reject." }
+      ]
+    },
+    'rec-knowledge': {
+      steward: [
+        { meta: 'Pattern', highlight: true, text: "The pattern with highest systemic impact right now is metadata drift: 89 documents without owner assigned. It blocks 14 documents from committee use cases through traceability." }
+      ],
+      cdo: [
+        { meta: 'Audit', text: "Knowledge-level patterns reveal corpus-wide issues that per-document fixes alone cannot solve." }
+      ]
+    },
+    'runtime': {
+      steward: [
+        { meta: 'Live enforcement', highlight: true, text: "Your latest decision on the ACME Industries ISDA is now active in the consumer 'RAG · Syndicated Loan Origination'. You'll see it in the first audit log line." }
+      ],
+      consumer: [
+        { meta: 'Your queries', highlight: true, text: "Out of 128 queries this week, 112 returned full results. The 16 with reduced or blocked results are explained below." }
+      ],
+      cdo: [
+        { meta: 'Group activity', text: "Cross-domain enforcement runs autonomously. Steward decisions propagate to the runtime gates within seconds." }
+      ]
+    },
+    'dash-tech':       { steward: [{ meta: 'Stub', text: "This view exists in the platform; the drill-down detail is not navigated in this prototype." }], cdo: [{ meta: 'Stub', text: "Not navigated in this prototype." }] },
+    'dash-knowledge':  { steward: [{ meta: 'Stub', text: "This view exists in the platform; the drill-down detail is not navigated in this prototype." }], cdo: [{ meta: 'Stub', text: "Not navigated in this prototype." }] },
+    'regulatory':      { steward: [{ meta: 'Stub', text: "This view exists in the platform; the detail is not navigated in this prototype." }], cdo: [{ meta: 'Stub', text: "Not navigated in this prototype." }] },
+    'settings':        { steward: [{ meta: 'Stub', text: "This view exists in the platform; the detail is not navigated in this prototype." }] }
+  };
+
+  function renderCopilot(target) {
+    const body = document.getElementById('copilot-body');
+    body.innerHTML = '';
+    const screenMsgs = copilotMessages[target] || {};
+    const msgs = screenMsgs[currentPersona] || [];
+    if (msgs.length === 0) {
+      body.innerHTML = '<div class="copilot-msg"><div class="copilot-msg-meta">No suggestions</div>Nothing to highlight on this view for your role.</div>';
+      return;
+    }
+    msgs.forEach(m => {
+      const div = document.createElement('div');
+      div.className = 'copilot-msg' + (m.highlight ? ' highlight' : '');
+      let html = `<div class="copilot-msg-meta">${m.meta}</div>${m.text}`;
+      if (m.actions) {
+        html += '<div class="copilot-actions">';
+        m.actions.forEach(a => { html += `<button class="btn btn-sm">${a}</button>`; });
+        html += '</div>';
+      }
+      div.innerHTML = html;
+      body.appendChild(div);
+    });
+  }
+
+  function applyPersonaVisibility() {
+    // Sidebar items
+    document.querySelectorAll('.sb-item[data-personas]').forEach(item => {
+      const allowed = item.dataset.personas.split(',');
+      item.classList.toggle('hidden', !allowed.includes(currentPersona));
+    });
+    // Sidebar labels: hide if all following items in same group are hidden
+    document.querySelectorAll('.sb-label[data-personas]').forEach(label => {
+      const allowed = label.dataset.personas.split(',');
+      label.classList.toggle('hidden', !allowed.includes(currentPersona));
+    });
+    // Persona-view blocks within screens
+    document.querySelectorAll('[data-persona-view]').forEach(block => {
+      const views = block.dataset.personaView.split(',');
+      block.classList.toggle('hidden', !views.includes(currentPersona));
+    });
+    // Read-only screen styling
+    document.querySelectorAll('.screen').forEach(s => {
+      const id = s.id.replace('screen-', '');
+      const isRO = readOnlyForPersonas[id] && readOnlyForPersonas[id].includes(currentPersona);
+      s.classList.toggle('read-only-screen', !!isRO);
+    });
+    // Brand / user
+    const profile = PERSONA_PROFILES[currentPersona];
+    document.getElementById('user-name').textContent = profile.brand;
+    document.getElementById('user-domain').textContent = profile.domain;
+    document.getElementById('copilot-avatar').textContent = profile.copilotAvatar;
+    document.getElementById('copilot-title').textContent = profile.copilotTitle;
+    document.getElementById('copilot-sub').textContent = profile.copilotSub;
+  }
+
+  function navigate(target, opts = {}) {
+    if (!screens[target]) return;
+    // Block navigation if persona doesn't have access
+    if (screenAccess[target] && !screenAccess[target].includes(currentPersona)) {
+      navigate(defaultScreenPerPersona[currentPersona]);
+      return;
+    }
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    const screen = document.getElementById('screen-' + target);
+    if (screen) screen.classList.add('active');
+    document.querySelectorAll('.sb-item').forEach(i => i.classList.remove('active'));
+    const sbItem = document.querySelector(`.sb-item[data-target="${target}"]`);
+    if (sbItem) sbItem.classList.add('active');
+    document.getElementById('page-title').textContent = screens[target].title;
+    document.getElementById('crumb').textContent = screens[target].crumb;
+    renderCopilot(target);
+    document.querySelector('.main').scrollTop = 0;
+  }
+
+  function switchPersona(persona) {
+    if (!PERSONA_PROFILES[persona]) return;
+    currentPersona = persona;
+    document.querySelectorAll('.persona-opt').forEach(o => o.classList.toggle('active', o.dataset.persona === persona));
+    applyPersonaVisibility();
+    // If current screen not accessible for new persona, redirect
+    const activeScreen = document.querySelector('.screen.active');
+    const currentTarget = activeScreen ? activeScreen.id.replace('screen-', '') : 'overview';
+    if (!screenAccess[currentTarget] || !screenAccess[currentTarget].includes(persona)) {
+      navigate(defaultScreenPerPersona[persona]);
+    } else {
+      // Re-render copilot for new persona on same screen
+      renderCopilot(currentTarget);
+    }
+  }
+
+  // ====== Event handlers ======
+  document.addEventListener('click', (e) => {
+    // Persona switcher
+    const personaOpt = e.target.closest('.persona-opt');
+    if (personaOpt) {
+      e.preventDefault();
+      switchPersona(personaOpt.dataset.persona);
+      return;
+    }
+    // Metadata writeback tabs
+    const tab = e.target.closest('.metadata-tab');
+    if (tab) {
+      e.preventDefault();
+      const card = tab.closest('.card');
+      card.querySelectorAll('.metadata-tab').forEach(t => t.classList.remove('active'));
+      card.querySelectorAll('.metadata-pane').forEach(p => p.classList.remove('active'));
+      tab.classList.add('active');
+      const target = tab.dataset.tab;
+      const pane = card.querySelector(`.metadata-pane[data-pane="${target}"]`);
+      if (pane) pane.classList.add('active');
+      return;
+    }
+    // Generic navigation via [data-target]
+    const t = e.target.closest('[data-target]');
+    if (t) {
+      e.preventDefault();
+      navigate(t.dataset.target);
+    }
+  });
+
+  // ====== Init ======
+  applyPersonaVisibility();
+  renderCopilot('overview');
+</script>
+</body>
+</html>
